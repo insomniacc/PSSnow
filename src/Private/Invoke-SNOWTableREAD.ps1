@@ -19,6 +19,8 @@ function Invoke-SNOWTableREAD {
             $PaginationAmount = 1000
         }
         $EnablePagination = $True
+        #? Unreadable pages are retried at half the size, down to this many records
+        $MinimumPageSize = 100
         $BaseURL = "api/now/v2/table/$Table"
         $DefaultParameterList = Import-DefaultParamSet -TemplateFunction "Get-SNOWObject" -AsStringArray -IncludeCommon
         $Parameters = Format-Hashtable -Hashtable $Parameters -KeysToLowerCase
@@ -34,8 +36,8 @@ function Invoke-SNOWTableREAD {
         if($Parameters.ContainsKey('sys_id') -or $Parameters.ContainsKey('offset') -or ($Parameters.ContainsKey('number') -and -not $Parameters.ContainsKey('limit'))){
             $EnablePagination = $False
         }
+        #? A limit within the page size is still paginated: SNOW removes records the user cannot read after applying the limit, so a single page can return fewer records than asked for
         if($Parameters.ContainsKey('limit') -and $Parameters.limit -le $PaginationAmount){
-            $EnablePagination = $False
             $PaginationAmount = $Parameters.limit
         }
 
@@ -70,10 +72,12 @@ function Invoke-SNOWTableREAD {
             "offset"                { "sysparm_offset=$($Parameters.offset)" }
         })
 
-        #? Always apply the limit (Default pagination or user defined)
-        $Modifiers += "sysparm_limit=$PaginationAmount"
+        if($Modifiers){
+            $Separator = if($URI.Contains('?')){ '&' }else{ '?' }
+            $URI = "$URI$Separator$($Modifiers -join '&')"
+        }
+        #? The limit (page size or user defined) is always applied, it is added per request as the page size can shrink while paginating
         $Separator = if($URI.Contains('?')){ '&' }else{ '?' }
-        $URI = "$URI$Separator$($Modifiers -join '&')"
 
         #Not included properties:
         # sysparm_no_count - X-Total-Count is used to safely bound pagination
@@ -84,10 +88,27 @@ function Invoke-SNOWTableREAD {
         if($EnablePagination){
             $Offset = 0
             Do{
-                Write-Verbose "$URI&sysparm_offset=$Offset"
-                $Response = Invoke-SNOWWebRequest -URI "$URI&sysparm_offset=$Offset" -Method GET -ErrorVariable WebError
+                $PageURI = "$URI$($Separator)sysparm_limit=$PaginationAmount&sysparm_offset=$Offset"
+                Write-Verbose $PageURI
+                $Response = Invoke-SNOWWebRequest -URI $PageURI -Method GET -ErrorVariable WebError
                 if($WebError){ return }
-                $Page = @(($Response.Content | ConvertFrom-Json).Result)
+
+                #? Very large pages can be cut short by the instance, leaving JSON that cannot be read. The page is requested again at half the size.
+                $Json = if("$($Response.Content)".Trim()){ ConvertFrom-SNOWJson -Json $Response.Content }
+                if($Json.Failed){
+                    if($PaginationAmount -gt $MinimumPageSize){
+                        $PaginationAmount = [Math]::Max($MinimumPageSize, [int][Math]::Floor($PaginationAmount / 2))
+                        Write-Warning "The response from ServiceNow could not be read (the page may have been cut short), requesting it again with $PaginationAmount records per page. Use Set-SNOWPagination to lower the page size."
+                        $MorePages = $true
+                        continue
+                    }
+                    Write-SNOWError ([System.Management.Automation.ErrorRecord]::new(
+                        [System.Exception]::new("The response from ServiceNow could not be read as JSON (offset $Offset, $PaginationAmount records per page): $($Json.Message) [$PageURI]"),
+                        'SNOWInvalidResponse', [System.Management.Automation.ErrorCategory]::InvalidData, $PageURI
+                    ))
+                    return
+                }
+                $Page = @(if($Json){ $Json.Value.Result })
                 if($Page.Count -gt 0){
                     $Results.AddRange($Page)
                 }
@@ -114,10 +135,20 @@ function Invoke-SNOWTableREAD {
                 }
             }
         }else{
+            $URI = "$URI$($Separator)sysparm_limit=$PaginationAmount"
             Write-Verbose $URI
-            $Results = (Invoke-SNOWWebRequest -UseRestMethod -URI $URI -Method GET -ErrorVariable WebError).Result
+            $Response = Invoke-SNOWWebRequest -UseRestMethod -URI $URI -Method GET -ErrorVariable WebError
             #? A failed lookup returns nothing rather than $null
             if($WebError){ return }
+            #? Invoke-RestMethod returns the raw text when the response is not valid JSON
+            if($Response -is [string] -and $Response.Trim()){
+                Write-SNOWError ([System.Management.Automation.ErrorRecord]::new(
+                    [System.Exception]::new("The response from ServiceNow could not be read as JSON (it may have been cut short). Request fewer records with -Limit or Set-SNOWPagination. [$URI]"),
+                    'SNOWInvalidResponse', [System.Management.Automation.ErrorCategory]::InvalidData, $URI
+                ))
+                return
+            }
+            $Results = $Response.Result
         }
 
         Return $Results

@@ -142,8 +142,8 @@ InModuleScope $ProjectName {
 
             $Output.file_name | Should -Not -BeNullOrEmpty
             Should -Invoke Invoke-SNOWWebRequest -Exactly 1 -ParameterFilter {
-                $URI -like "*v1/attachment?sysparm_query=file_name%3Dphoto&sysparm_limit=1" -and
-                $UseRestMethod.IsPresent
+                $URI -like "*v1/attachment?sysparm_query=file_name%3Dphoto&sysparm_limit=1&sysparm_offset=0" -and
+                -not $UseRestMethod.IsPresent
             }
         }
 

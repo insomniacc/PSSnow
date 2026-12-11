@@ -418,9 +418,9 @@ InModuleScope $ProjectName {
         }
 
         It "Should build '<Expected>' without an empty parameter" -ForEach @(
-            @{ Splat = @{ limit = 5 };                                                Expected = "api/now/v2/table/sys_user?sysparm_limit=5" }
+            @{ Splat = @{ limit = 5 };                                                Expected = "api/now/v2/table/sys_user?sysparm_query=ORDERBYsys_id&sysparm_limit=5&sysparm_offset=0" }
             @{ Splat = @{ Sys_ID = "11111111111111111111111111111111" };              Expected = "api/now/v2/table/sys_user/11111111111111111111111111111111?sysparm_limit=1000" }
-            @{ Splat = @{ user_name = "bob"; limit = 5; fields = "name","email" };    Expected = "api/now/v2/table/sys_user?user_name=bob&sysparm_fields=name,email&sysparm_limit=5" }
+            @{ Splat = @{ user_name = "bob"; limit = 5; fields = "name","email" };    Expected = "api/now/v2/table/sys_user?user_name=bob&sysparm_query=ORDERBYsys_id&sysparm_fields=name,email&sysparm_limit=5&sysparm_offset=0" }
         ) {
             Get-SNOWUser @Splat | Out-Null
             Should -Invoke Invoke-SNOWWebRequest -Exactly 1 -ParameterFilter { $URI -eq $Expected } -Scope It

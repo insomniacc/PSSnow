@@ -160,8 +160,8 @@ function Get-SNOWAttachment {
             'Query'         {$URI = "$BaseURL`?sysparm_query=$([System.Uri]::EscapeDataString($Query))"}
         }     
         
+        #? A limit within the page size is still paginated: SNOW removes records the user cannot read after applying the limit, so a single page can return fewer records than asked for
         if($Limit -and $Limit -le $PaginationAmount){
-            $EnablePagination = $False
             $PaginationAmount = $Limit
         }
     

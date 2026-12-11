@@ -111,7 +111,52 @@ InModuleScope $ProjectName {
 
         It "Should include `$false boolean filters" {
             $Output = Invoke-SNOWTableREAD -Parameters @{active = $false; limit = 1} -Table "sys_user"
-            Should -Invoke Invoke-SNOWWebRequest -ParameterFilter { $URI -like '*`?active=false&sysparm_limit=1' } -Exactly 1
+            Should -Invoke Invoke-SNOWWebRequest -ParameterFilter { $URI -like '*`?active=false&sysparm_query=ORDERBYsys_id&sysparm_limit=1&sysparm_offset=0' } -Exactly 1
+        }
+
+        It "Should return a page with a single record" {
+            $Record = @(($WebRequestResponseNotPaged.Content | ConvertFrom-Json).result)[0]
+            Mock -CommandName Invoke-SNOWWebRequest -MockWith { [PSCustomObject]@{ Content = (@{ result = @($Record) } | ConvertTo-Json -Depth 5); Headers = @{} } }
+            $Output = Invoke-SNOWTableREAD -Parameters @{limit = 1} -Table "sys_user"
+            @($Output).Count | Should -Be 1
+            $Output.sys_id | Should -Be $Record.sys_id
+        }
+
+        It "Should request another page when SNOW returns fewer records than the limit (records hidden by ACLs)" {
+            #The first page of 5 has 2 records the user cannot read, so a second page is needed to reach the limit
+            $Records = @(($WebRequestResponsePaged.Content | ConvertFrom-Json).result)
+            $FirstPage = [PSCustomObject]@{ Content = (@{ result = $Records[0..2] } | ConvertTo-Json -Depth 5); Headers = $WebRequestResponsePaged.Headers }
+            Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter { $URI -like '*sysparm_offset=0' } -MockWith { $FirstPage }
+            $Output = Invoke-SNOWTableREAD -Parameters @{limit = 5} -Table "sys_user"
+            @($Output).Count | Should -Be 5
+            Should -Invoke Invoke-SNOWWebRequest -Exactly 1 -ParameterFilter { $URI -like '*sysparm_limit=5&sysparm_offset=5' }
+        }
+
+        It "Should request a page again at half the size when the JSON cannot be read" {
+            $Truncated = [PSCustomObject]@{ Content = '{"result":[{"sys_id":"1"'; Headers = $WebRequestResponsePaged.Headers }
+            Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter { $URI -like '*sysparm_limit=1000&*' } -MockWith { $Truncated }
+            Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter { $URI -like '*sysparm_limit=500&*' } -MockWith { $WebRequestResponseNotPaged }
+            $Output = Invoke-SNOWTableREAD -Parameters @{} -Table "sys_user" -WarningVariable PageWarning -WarningAction SilentlyContinue
+            @($Output).Count | Should -Be 5
+            "$PageWarning" | Should -BeLike "*requesting it again with 500 records per page*"
+            Should -Invoke Invoke-SNOWWebRequest -Exactly 1 -ParameterFilter { $URI -like '*sysparm_limit=500&sysparm_offset=0' }
+        }
+
+        It "Should write an error when the JSON still cannot be read at the minimum page size" {
+            Mock -CommandName Invoke-SNOWWebRequest -MockWith { [PSCustomObject]@{ Content = '<html>Session expired</html>'; Headers = @{} } }
+            $Output = Get-SNOWUser -ErrorVariable PageError -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $Output | Should -BeNullOrEmpty
+            @($PageError).Count | Should -Be 1
+            $PageError[0].FullyQualifiedErrorId | Should -Be 'SNOWInvalidResponse,Get-SNOWUser'
+            #1000, 500, 250, 125, 100
+            Should -Invoke Invoke-SNOWWebRequest -Exactly 5
+        }
+
+        It "Should write an error when a single record lookup does not return JSON" {
+            Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter { $UseRestMethod.IsPresent } -MockWith { '<html>Session expired</html>' }
+            $Output = Get-SNOWUser -Sys_ID '02826bf03710200044e0bfc8bcbe5d3f' -ErrorVariable PageError -ErrorAction SilentlyContinue
+            $Output | Should -BeNullOrEmpty
+            $PageError[0].FullyQualifiedErrorId | Should -Be 'SNOWInvalidResponse,Get-SNOWUser'
         }
 
         It "Should send additional field parameters as name-value pairs alongside -query" {
@@ -142,9 +187,9 @@ InModuleScope $ProjectName {
             Should -Invoke Invoke-SNOWWebRequest -Exactly 1 -ParameterFilter { $URI -like '*?sysparm_query=active%3Dtrue%5EORDERBYDESCsys_created_on&*' -and $URI -notlike '*ORDERBYsys_id*' }
         }
 
-        It "Should not add an order to single page requests" {
+        It "Should order a limit within the page size, as it may need more than one page" {
             Invoke-SNOWTableREAD -Parameters @{query = 'active=true'; limit = 5} -Table "sys_user" | Out-Null
-            Should -Invoke Invoke-SNOWWebRequest -Exactly 1 -ParameterFilter { $URI -like '*?sysparm_query=active%3Dtrue&sysparm_limit=5' }
+            Should -Invoke Invoke-SNOWWebRequest -Exactly 1 -ParameterFilter { $URI -like '*?sysparm_query=active%3Dtrue%5EORDERBYsys_id&sysparm_limit=5&sysparm_offset=0' }
         }
 
         It "Should keep name-value pair filters (display values are supported) and order them when paginating" {
@@ -272,7 +317,7 @@ InModuleScope $ProjectName {
 
     Describe "<CommandName>" -ForEach $TemplateCommands {
         BeforeAll {
-            Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter { $Method -in 'GET','PATCH','POST' } -MockWith { $WebRequestResponse }
+            Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter { $Method -in 'GET','PATCH','POST' } -MockWith { $WebRequestResponseNotPaged }
             Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter { $Method -in 'GET','PATCH','POST' -and $UseRestMethod.IsPresent } -MockWith { $RestMethodResponse }
             Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter { $Method -eq 'DELETE' } -MockWith { }
             Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter { $Method -eq 'DELETE' -and $UseRestMethod.IsPresent} -MockWith { }
@@ -306,6 +351,7 @@ InModuleScope $ProjectName {
             $Command = Get-Command -Name $CommandName
 
             Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter { $Method -eq 'GET' -and $UseRestMethod.IsPresent} -MockWith { $RestMethodResponse }
+            Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter { $Method -eq 'GET' -and -not $UseRestMethod.IsPresent} -MockWith { $WebRequestResponseNotPaged }
         }
 
         It "Should inherit parameters from Get-SNOWObject" {

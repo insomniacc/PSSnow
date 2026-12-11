@@ -1,4 +1,5 @@
-# PSSnow
+![PSSnow - PowerShell module for the ServiceNow APIs](docs/PSSnowBanner.png)
+
 [![CI](https://github.com/insomniacc/PSSnow/actions/workflows/ci.yml/badge.svg)](https://github.com/insomniacc/PSSnow/actions/workflows/ci.yml)
 [![PSSnow](https://img.shields.io/powershellgallery/v/PSSnow.svg?style=flat-square&label=Powershell%20Gallery)](https://www.powershellgallery.com/packages/PSSnow/)
 ![powershell gallery](https://img.shields.io/powershellgallery/dt/PSSnow)
@@ -22,6 +23,10 @@ If you do find any bugs, it's still early days, so please help me improve and lo
 <br>
 I've worked for a few large orgs with vastly different implementations of Service-Now, some more out of the box, others heavily modified. Finding a suitable 'one size fits all' module was quite hard and I ended up building from scratch or improving existing modules in each case. Either way it was very time consuming. Some of the gallery modules out there I found either 1. very lacking in functionality or 2. locked behind a paywall. This repo is hopefully my solution to fill the gap.
 </details>
+
+11/12/26 Update: Sorry to all those who found this module useful,  I released it and well, life got busy, I got a new job that didnt use servicenow, and it went stale, I didnt really have the personal time to keep this updated like I thought I would.  
+Over time I came back to this and more recently started using it in my current job, and realised it had issues - likley as the API has changed over the years since this was released.  
+Adopting Claudes help - but also trying to keep certain standards, I've brought this back up to scratch, given it wayyy more coverage of the API, performed full end to end testing on a live instance, there's lots more commandlets, better error handling and error message feedback, and issues that previously existed are now gone. As always, I appreciate any feedback, if you find issues, log them and let me know, and I'll try to address them wherever possible.
 
 ## Key Features
 

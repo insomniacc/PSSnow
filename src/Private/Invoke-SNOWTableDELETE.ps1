@@ -27,7 +27,8 @@ function Invoke-SNOWTableDELETE {
         }
 
         if($PSCmdlet.ShouldProcess($URI,'DELETE')){
-            Invoke-SNOWWebRequest -UseRestMethod -Method "DELETE" -URI $URI
+            #? A successful delete returns an empty body, which would otherwise be written to the output as a blank line
+            [void](Invoke-SNOWWebRequest -UseRestMethod -Method "DELETE" -URI $URI)
         }
        
     }

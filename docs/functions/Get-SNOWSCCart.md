@@ -27,6 +27,12 @@ Get-SNOWSCCart
 returns the cart object, no parameters required.
 ```
 
+### EXAMPLE 2
+```powershell
+(Get-SNOWSCCart).items | Select-Object item_name, quantity, cart_item_id
+Lists every item in the cart. ServiceNow groups cart items by recurring frequency (e.g none, yearly), the items property combines them.
+```
+
 ## PARAMETERS
 
 ### -ProgressAction

@@ -6,6 +6,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-11
+### Added
+- New-SNOWApprover adds an approver to a request, requested item, catalog task, change request or standard change proposal ([#26](https://github.com/insomniacc/PSSnow/issues/26)). `-sysapproval` is required, and with `-PassThru` it warns when ServiceNow does not save the approver (other task types)
+- Remove-SNOWApprover
+- UserGuide: Approvals section (adding approvers, approving, rejecting or changing a decision, and reassigning by removing and adding an approval)
+- Set-SNOWRITMVariable sets multi-row variable sets ([#51](https://github.com/insomniacc/PSSnow/issues/51)): `-Name` takes the variable set's internal name and `-Value` its rows (hashtables, the rows from Get-SNOWRITMVariableSet -IncludeMultiRow, or JSON), which replace the existing rows
+
+### Changed
+- Set-SNOWApprover help: examples for approving, rejecting and changing a decision, parameter descriptions, and how to reassign an approval (the approver of an existing approval cannot be changed)
+- Function documentation brought up to date with the comment based help (Get-SNOWSCCart, Invoke-SNOWWebRequest, Invoke-SNOWRestMethod, Undo-SNOWCICDUpdateSet)
+
+### Fixed
+- Set-SNOWRITMVariable with the name of a multi-row variable set column changed an unused value and reported success, it now writes an error ([#51](https://github.com/insomniacc/PSSnow/issues/51))
+- Get commands and Get-SNOWAttachment with a `-Limit` within the page size returned fewer records than the limit when ServiceNow left out records the user cannot read, they now request more pages until the limit is reached ([#67](https://github.com/insomniacc/PSSnow/issues/67))
+- A page that cannot be read as JSON (e.g cut short by the instance with a large page size) is requested again at half the size with a warning, and writes a clear error at 100 records, instead of a JSON conversion error ([#67](https://github.com/insomniacc/PSSnow/issues/67))
+- Remove-SNOW* table commands wrote a blank line to the output
+- Set-SNOWRITMVariable can clear a variable (`-Value ""`)
+
 ## [2.0.0] - 2026-12-11
 ### Breaking changes
 - Errors are non-terminating (the module no longer sets `$ErrorActionPreference = "Stop"`), so one failed record no longer stops a pipeline and nothing is returned for it. Use `-ErrorAction Stop` to stop on the first error. Scripts that call `Invoke-SNOWWebRequest` directly in try/catch need `-ErrorAction Stop` for the catch block to run

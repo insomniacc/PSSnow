@@ -14,18 +14,20 @@ Set the value of a variable associated with a RITM
 
 ### sys_id (Default)
 ```
-Set-SNOWRITMVariable -Sys_Id <String> -Name <String> -Value <String> [-ProgressAction <ActionPreference>]
+Set-SNOWRITMVariable -Sys_Id <String> -Name <String> -Value <Object> [-ProgressAction <ActionPreference>]
  [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### number
 ```
-Set-SNOWRITMVariable -Number <String> -Name <String> -Value <String> [-ProgressAction <ActionPreference>]
+Set-SNOWRITMVariable -Number <String> -Name <String> -Value <Object> [-ProgressAction <ActionPreference>]
  [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
-Updates the value of a variable in the sc_item_option table
+Updates the value of a variable in the sc_item_option table.
+A multi-row variable set is updated by its name (the variable set's internal name), -Value then takes all of its rows and replaces the existing rows in the sc_multi_row_question_answer table.
+The columns of a multi-row variable set cannot be set on their own, set the whole variable set instead.
 
 ## EXAMPLES
 
@@ -45,6 +47,24 @@ Sets the value of business_purpose on RITM00100001 to 'Hello World'
 ```powershell
 Get-SNOWSCRequestedItem -number "RITM00100001" | Set-SNOWRITMVariable -Name "business_purpose" -Value "Hello World"
 Sets the value of business_purpose on RITM00100001 to 'Hello World'
+```
+
+### EXAMPLE 4
+```powershell
+$Rows = @(
+    @{ device_type = "iphone"; storage = "256"; quantity = "2" }
+    @{ device_type = "android"; storage = "64"; quantity = "1" }
+)
+Set-SNOWRITMVariable -Number "RITM0010001" -Name "mobile_devices_set" -Value $Rows
+Replaces the rows of the multi-row variable set 'mobile_devices_set' on RITM0010001 with two rows. Columns that are left out of a row are set to an empty value.
+```
+
+### EXAMPLE 5
+```powershell
+$Rows = (Get-SNOWRITMVariableSet -Number "RITM0010001" -IncludeMultiRow).mobile_devices_set
+$Rows[0].quantity = "5"
+Set-SNOWRITMVariable -Number "RITM0010001" -Name "mobile_devices_set" -Value $Rows
+Changes the quantity in the first row of a multi-row variable set, keeping the other rows. The rows can also be given as JSON, e.g -Value '[{"device_type":"iphone","quantity":"2"}]'
 ```
 
 ## PARAMETERS
@@ -80,7 +100,7 @@ Accept wildcard characters: False
 ```
 
 ### -Name
-The variable name
+The variable name, or the internal name of a multi-row variable set
 
 ```yaml
 Type: System.String
@@ -95,10 +115,12 @@ Accept wildcard characters: False
 ```
 
 ### -Value
-The new value
+The new value.
+For a multi-row variable set: all of its rows, as hashtables, objects (e.g from Get-SNOWRITMVariableSet -IncludeMultiRow) or a JSON array.
+An empty array removes all rows.
 
 ```yaml
-Type: System.String
+Type: System.Object
 Parameter Sets: (All)
 Aliases:
 
@@ -163,6 +185,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 ## OUTPUTS
 
 ## NOTES
+Multi-row variable set values are stored as text, as they would be by the catalog: reference columns take a sys_id and checkboxes take true or false.
 
 ## RELATED LINKS
 

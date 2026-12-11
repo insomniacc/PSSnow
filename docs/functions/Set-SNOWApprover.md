@@ -20,20 +20,38 @@ Set-SNOWApprover [[-approver] <String>] [[-comments] <String>] [[-document_id] <
 ```
 
 ## DESCRIPTION
-Updates a record from the sysapproval_approver table
+Updates an approval in the sysapproval_approver table, e.g to approve or reject it, or change the decision.
+ServiceNow ignores changes to approver and sysapproval after the approval is created, without an error: to reassign an approval, remove it (Remove-SNOWApprover) and add a new one (New-SNOWApprover).
 
 ## EXAMPLES
 
 ### EXAMPLE 1
 ```powershell
-" -Properties @{"<key>"="<value>"} -verbose
-Updates a specific record in the table sysapproval_approver
+Set-SNOWApprover -Sys_ID "8a4b5ce283c1d310c0b374f6feaad3a1" -state "approved" -comments "Approved, budget confirmed" -PassThru
+Approves an approval with a comment
+```
+
+### EXAMPLE 2
+```powershell
+$RITM = Get-SNOWSCRequestedItem -number "RITM0010001"
+$Approver = Get-SNOWUser -user_name "abel.tuter"
+Get-SNOWApprover -sysapproval $RITM.sys_id -approver $Approver.sys_id | Set-SNOWApprover -state "rejected" -comments "Not needed, a spare laptop is available"
+Changes a user's decision on a requested item to rejected
+```
+
+### EXAMPLE 3
+```powershell
+$Approval = Get-SNOWApprover -Sys_ID "8a4b5ce283c1d310c0b374f6feaad3a1"
+New-SNOWApprover -sysapproval $Approval.sysapproval.value -approver (Get-SNOWUser -user_name "beth.anglin").sys_id -state "requested"
+Remove-SNOWApprover -Sys_ID $Approval.sys_id -Confirm:$false
+Reassigns an approval to another user (the approver of an existing approval cannot be changed)
 ```
 
 ## PARAMETERS
 
 ### -approver
 Value for the 'approver' field.
+ServiceNow ignores it after the approval is created, remove the approval and add a new one to reassign it
 
 ```yaml
 Type: System.String
@@ -48,7 +66,7 @@ Accept wildcard characters: False
 ```
 
 ### -comments
-Value for the 'comments' field.
+Comments added to the approval, e.g the reason for a decision
 
 ```yaml
 Type: System.String
@@ -64,6 +82,7 @@ Accept wildcard characters: False
 
 ### -document_id
 Value for the 'document_id' field.
+ServiceNow does not save it through the Table API (its write ACL needs the maint role)
 
 ```yaml
 Type: System.String
@@ -78,7 +97,7 @@ Accept wildcard characters: False
 ```
 
 ### -due_date
-Value for the 'due_date' field.
+The date and time the approval is due, in the format yyyy-MM-dd HH:mm:ss
 
 ```yaml
 Type: System.String
@@ -93,7 +112,7 @@ Accept wildcard characters: False
 ```
 
 ### -expected_start
-Value for the 'expected_start' field.
+The date and time the approval is expected to start, in the format yyyy-MM-dd HH:mm:ss
 
 ```yaml
 Type: System.String
@@ -108,7 +127,7 @@ Accept wildcard characters: False
 ```
 
 ### -group
-Value for the 'group' field.
+The sys_id of the group approval (sysapproval_group) this approval belongs to
 
 ```yaml
 Type: System.String
@@ -123,7 +142,7 @@ Accept wildcard characters: False
 ```
 
 ### -source_table
-Value for the 'source_table' field.
+The table of the task being approved, e.g sc_req_item or change_request
 
 ```yaml
 Type: System.String
@@ -138,7 +157,7 @@ Accept wildcard characters: False
 ```
 
 ### -state
-Value for the 'state' field.
+The approval state, i.e the decision: 'not requested', requested, approved, rejected, cancelled or not_required
 
 ```yaml
 Type: System.String
@@ -154,6 +173,7 @@ Accept wildcard characters: False
 
 ### -sysapproval
 Value for the 'sysapproval' field.
+ServiceNow ignores it after the approval is created
 
 ```yaml
 Type: System.String

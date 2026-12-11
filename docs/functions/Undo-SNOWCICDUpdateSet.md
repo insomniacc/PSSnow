@@ -34,7 +34,8 @@ Backs out an update set and waits for the back out to finish
 ## PARAMETERS
 
 ### -Sys_ID
-The sys_id of the committed update set (sys_update_set). The progress of Install-SNOWCICDUpdateSet can be piped in (local_update_set_id)
+The sys_id of the committed update set (sys_update_set).
+The progress of Install-SNOWCICDUpdateSet can be piped in (local_update_set_id)
 
 ```yaml
 Type: System.String

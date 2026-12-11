@@ -30,7 +30,7 @@ $Response = Invoke-SNOWRestMethod -uri "api/now/v2/table/sys_user?sysparm_limit=
 ### EXAMPLE 2
 ```powershell
 $Body = @{first_name="john";last_name="smith"} | ConvertTo-json
-$Headers = @{"Content-Type"="Application/Json"}
+$Headers = @{"Content-Type"="application/json"}
 $Response = Invoke-SNOWRestMethod -uri "api/now/v2/table/sys_user" -Method "POST" -Body $Body -Headers $Headers
 ```
 

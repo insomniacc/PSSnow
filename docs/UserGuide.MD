@@ -6,6 +6,7 @@
     - [New-SNOWObject](#new-snowobject)
     - [Remove-SNOWObject](#remove-snowobject)
 - [RITM Variables](#ritm-variables)
+- [Approvals](#approvals)
 - [Attachment API](#attachment-api)
 - [Batch API](#batch-api)
 - [Import API](#import-api)
@@ -109,7 +110,7 @@ Give the integration user only the roles for the APIs it uses. These were confir
 Some operations need `admin` (or a custom ACL) on a default instance, even with the roles above:
 - Deleting incidents and change tasks (`Remove-SNOWObject`, `Remove-SNOWChangeTask`) and changes through the Change Management API (`Remove-SNOWChange`)
 - Creating generic `task` records (`New-SNOWTask`) and creating `sc_request`, `sc_req_item` and `sc_task` records directly with the Table API (order through the Service Catalog API instead)
-- Updating RITM variables (`Set-SNOWRITMVariable`, the `sc_item_option` table) and replacing a user photo (`Set-SNOWUserPhoto` deletes the existing photo)
+- Updating RITM variables (`Set-SNOWRITMVariable`, the `sc_item_option` table, and `sc_multi_row_question_answer` for multi-row variable sets) and replacing a user photo (`Set-SNOWUserPhoto` deletes the existing photo)
 - Sending email with `Send-SNOWEmail` (the `email_api_send` role alone was not enough on Zurich/Brazil)
 - Creating update sets (`New-SNOWCICDUpdateSet`), and `Get-SNOWSCDeliveryAddress`
 
@@ -257,7 +258,9 @@ The page size can be changed for the session with `Set-SNOWPagination`:
 Set-SNOWPagination -Limit 2000
 ```
 
-ServiceNow applies `sysparm_limit` before it removes the records the user cannot read (ACLs), so a single page can hold fewer records than requested. Paginated reads carry on until the end of the results (or the `-Limit`), so this only shows when `-Limit` is within the page size: e.g `-Limit 120` can return 119 records. The Aggregate API (`Get-SNOWStatistic -Count`) counts records the user cannot read as well.
+ServiceNow applies `sysparm_limit` before it removes the records the user cannot read (ACLs), so a page can hold fewer records than requested. Get commands carry on requesting pages until the `-Limit` is reached or there are no more records, so `-Limit 120` returns 120 records when there are at least 120 the user can read. The Aggregate API (`Get-SNOWStatistic -Count`) counts records the user cannot read as well.
+
+A very large page can be cut short by the instance, leaving a response that cannot be read as JSON. When that happens the page is requested again at half the size (down to 100 records) with a warning; if you see the warning, lower the page size with `Set-SNOWPagination`.
 
 ### Combining queries and parameters
 Field parameters on table specific commands (e.g `-active`, `-state`) can be combined with `-Query`. They are sent as name-value pairs alongside the encoded query, so display values work (e.g `-state Closed`, where an encoded query needs the stored value `state=7`):
@@ -364,7 +367,58 @@ Multi-row variable sets can be included with `-IncludeMultiRow`, each is returne
 
 Variable names are not unique across variable sets, if a name is repeated the duplicates are returned with a suffix (e.g `requested_for_2`).
 
+A multi-row variable set is set by its internal name, `-Value` takes all of its rows and replaces the existing rows. Rows can be hashtables, the row objects returned by `-IncludeMultiRow` or a JSON array:
+
+```powershell
+#Change one row, keeping the others
+$Rows = (Get-SNOWRITMVariableSet -number RITM0010001 -IncludeMultiRow).server_list
+$Rows[0].ip = "10.0.0.5"
+Set-SNOWRITMVariable -Number RITM0010001 -Name "server_list" -Value $Rows
+
+#Replace all rows
+Set-SNOWRITMVariable -Number RITM0010001 -Name "server_list" -Value @(
+    @{ server = "lnx01"; ip = "10.0.0.1" }
+    @{ server = "lnx02"; ip = "10.0.0.2" }
+)
+Set-SNOWRITMVariable -Number RITM0010001 -Name "server_list" -Value '[{"server":"lnx01","ip":"10.0.0.1"}]'
+
+#Remove all rows
+Set-SNOWRITMVariable -Number RITM0010001 -Name "server_list" -Value @()
+```
+
+- The columns of a multi-row variable set cannot be set on their own (e.g `-Name ip`), this writes an error. Set the whole variable set instead.
+- Columns left out of a row are saved as empty. A column name that is not in the variable set writes an error and nothing is changed.
+- The new rows are added before the existing rows are removed, so if adding a row fails the existing rows are kept.
+- Values are saved as text, as the catalog saves them: reference columns take a sys_id, checkboxes take `true` or `false`.
+
 Please see function get-help examples for more.
+
+# Approvals
+Approvals are records in the sysapproval_approver table. They are usually created by a flow or workflow, but approvers can be added, decisions changed and approvals removed directly:
+```powershell
+$RITM = Get-SNOWSCRequestedItem -number "RITM0010001"
+$Approver = Get-SNOWUser -user_name "abel.tuter"
+
+#Add an approver
+$Approval = New-SNOWApprover -sysapproval $RITM.sys_id -approver $Approver.sys_id -source_table "sc_req_item" -state "requested" -PassThru
+
+#List the approvals on the requested item
+Get-SNOWApprover -sysapproval $RITM.sys_id -DisplayValue true | Select-Object approver, state
+
+#Approve, reject or change a decision (comments are added to the approval's activity)
+Set-SNOWApprover -Sys_ID $Approval.sys_id -state "approved" -comments "Budget confirmed"
+Set-SNOWApprover -Sys_ID $Approval.sys_id -state "rejected" -comments "A spare laptop is available"
+
+#Remove an approval
+Remove-SNOWApprover -Sys_ID $Approval.sys_id
+```
+
+### Things to know
+- The approver of an existing approval cannot be changed: ServiceNow ignores changes to `approver` and `sysapproval` after the approval is created, without an error. To reassign an approval, remove it and add a new one.
+- Out of the box, ServiceNow only lets `approver` and `sysapproval` be set for a request, requested item, catalog task, change request or standard change proposal. For any other task (e.g an incident) the approval is created with both fields empty; `New-SNOWApprover -PassThru` writes a warning when that happens.
+- `-sysapproval` is required by `New-SNOWApprover`. `document_id` cannot be set through the Table API (its write ACL needs the maint role).
+- Adding or approving an approval does not change the task's own `approval` field or start its flow or workflow: whether the task moves on depends on how it is processed.
+- For change requests, `Set-SNOWChangeApproval` (Change Management API) approves or rejects the change as the current user.
 
 # Attachment API
 Please see the below example to upload an attachment, this can be applied to any table command that supports attachments:

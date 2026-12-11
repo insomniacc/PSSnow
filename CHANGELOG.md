@@ -41,11 +41,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove-SNOW* table commands support batching
 - Get-SNOWRITMVariableSet `-IncludeMultiRow` for multi-row variable sets
 - New-SNOWUser / Set-SNOWUser `-user_password` accepts a SecureString
-- GitHub Actions CI: PSScriptAnalyzer (including a PS 5.1 syntax check) and Pester on Windows PowerShell 5.1 and PowerShell 7 (Windows, Linux, macOS), publishing to the PowerShell Gallery (Publish-PSResource) on version tags
 - Parameter descriptions for all commands in the function documentation
 - Pester tests for all new commands, the aggregate API and Invoke-SNOWWebRequest
 - End-to-end tests (tests/E2E) that run against a live instance when the `PSSNOW_E2E_*` environment variables are set, with `./Build.ps1 -EndToEnd`. They cover authentication, the Table, Attachment, Batch, Import Set, Email, Service Catalog, Change Management, CMDB, Identification and Reconciliation and Knowledge APIs, remove what they create, and pass on PowerShell 7 and Windows PowerShell 5.1. `./Build.ps1 -Test` excludes them
-- `./Build.ps1 -Wiki` builds GitHub wiki pages from docs/ (a page per UserGuide section, a page per command, a Commands index and a sidebar), and the CI workflow publishes them on release
+- `./Build.ps1 -Wiki` builds GitHub wiki pages from docs/ (a page per UserGuide section, a page per command, a Commands index and a sidebar), published when a pull request is merged into main, or on a push whose commit message contains [wiki]
 - Unit tests for the system proxy lookup in Set-SNOWAuth (proxy, bypass list, no proxy and PAC results)
 
 ### Changed

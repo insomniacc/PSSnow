@@ -5,7 +5,7 @@ param(
     [switch]
     $Documentation,
     [switch]
-    #Builds GitHub wiki pages from docs/ into ./wiki (published by the CI workflow on release)
+    #Builds GitHub wiki pages from docs/ into ./wiki (published by the Wiki workflow when a pull request is merged into main, or on a push whose commit message contains [wiki])
     $Wiki,
     [switch]
     #Runs the end-to-end tests in tests/E2E against a live instance (see the PSSNOW_E2E_* environment variables in tests/E2E/PSSnow.E2E.Tests.ps1)

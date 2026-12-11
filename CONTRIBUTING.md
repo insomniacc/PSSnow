@@ -14,7 +14,7 @@ All TableAPI functions have pester tests already, but any new functionality out 
 ```powershell
 ./Build.ps1 -Test        #PSScriptAnalyzer and the Pester unit tests (mocked, no instance needed)
 ./Build.ps1 -EndToEnd    #End-to-end tests against a live instance, see tests/E2E/PSSnow.E2E.Tests.ps1 for the PSSNOW_E2E_* environment variables
-./Build.ps1 -Wiki        #Builds the GitHub wiki pages from docs/ into ./wiki (the CI workflow publishes them on release, or when a pushed commit message contains [wiki])
+./Build.ps1 -Wiki        #Builds the GitHub wiki pages from docs/ into ./wiki (published when a pull request is merged into main, or on a push whose commit message contains [wiki])
 ```
 
 The end-to-end tests create and remove their own records (named with a random `PSSnowE2E<number>` tag), so run them against a developer instance as an admin. They are worth running on both PowerShell 7 and Windows PowerShell 5.1 before a release.
@@ -28,5 +28,10 @@ The module is released following [Semantic Versioning](https://semver.org/). E.g
 Also please see [ChangeLogManagement](https://github.com/natescherer/ChangelogManagement).
 
 ## Pull Requests / Merging
-Currently I don't have any formal process in place, until I've ironed out tests, build, ci/cd etc.
-If you do want to contribute before that's all setup, I'll be happy to review any requests.
+Changes reach main through pull requests. Three GitHub Actions workflows handle testing and releases:
+
+- **PesterTests** (pull requests into main): PSScriptAnalyzer and the Pester unit tests on Windows PowerShell 5.1 and PowerShell 7 (Windows, Linux, macOS), plus a check that `ModuleVersion` in src/PSSnow.psd1 has not been released yet. The `PesterTests` check must pass before a pull request can be merged. It does not run on pushes to other branches.
+- **Release** (merge into main): packages the module, publishes it to the PowerShell Gallery, tags the commit `v<ModuleVersion>` and creates a GitHub release with the package and that version's CHANGELOG section.
+- **Wiki** (merge into main, or a push to any branch whose last commit message contains `[wiki]`): publishes docs/ to the GitHub wiki.
+
+Every merge into main is a release, so a pull request into main needs a new `ModuleVersion` and a matching `## [<version>]` section in CHANGELOG.md.

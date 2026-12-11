@@ -1,0 +1,39 @@
+name: Wiki
+
+# Publishes docs/ to the GitHub wiki when a pull request is merged into main, or on a push to any other branch
+# whose last commit message contains [wiki]
+on:
+  push:
+    branches: ['**']
+
+jobs:
+  wiki:
+    name: Publish documentation to the wiki
+    if: github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[wiki]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build wiki pages
+        shell: pwsh
+        run: ./Build.ps1 -Wiki
+
+      # The wiki has to be enabled, and its first page created on GitHub, before it can be cloned
+      - name: Push to the wiki repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.wiki.git" wiki-repo
+          rsync -a --delete --exclude .git wiki/ wiki-repo/
+          cd wiki-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The wiki is up to date"
+          else
+            git commit -m "Documentation from ${{ github.ref_name }}"
+            git push
+          fi

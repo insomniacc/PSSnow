@@ -1,7 +1,11 @@
 using namespace System.Management.Automation
 using namespace System.Management.Automation.Internal
 
-$ErrorActionPreference = "Stop"
+#Default page size used by the table API GET commands, can be changed with Set-SNOWPagination
+$Script:SNOWPaginationDefault = 1000
+
+#Set by Invoke-SNOWBatch -ScriptBlock, supported commands return batch requests instead of making calls while this is set
+$Script:SNOWBatchMode = $false
 
 $ModulePath = $PSScriptRoot
 

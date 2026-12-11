@@ -1,0 +1,75 @@
+name: Release
+
+# Runs when a pull request is merged into main (main is protected, so changes only arrive through pull requests).
+# Tags the commit with the module version, packages the module, publishes it to the PowerShell Gallery and creates a GitHub release.
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    runs-on: windows-latest
+    environment: psgallery
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+
+      # Each step below is skipped if it already happened, so a failed release can be re-run
+      - name: Read the module version
+        id: version
+        run: |
+          $Version = (Import-PowerShellDataFile -Path ./src/PSSnow.psd1).ModuleVersion
+          $Tagged = [bool](git ls-remote --tags origin "refs/tags/v$Version")
+          $Published = [bool](Find-PSResource -Name PSSnow -Version $Version -Repository PSGallery -ErrorAction SilentlyContinue)
+          if ($Tagged -and $Published) {
+            throw "v$Version has already been released. Bump ModuleVersion in src/PSSnow.psd1 to release this change."
+          }
+          "version=$Version" >> $env:GITHUB_OUTPUT
+          "tagged=$Tagged" >> $env:GITHUB_OUTPUT
+          "published=$Published" >> $env:GITHUB_OUTPUT
+          Write-Output "Version $Version (tagged: $Tagged, on the PowerShell Gallery: $Published)"
+
+      - name: Package
+        run: |
+          $Version = '${{ steps.version.outputs.version }}'
+          $ModuleFolder = Join-Path $env:RUNNER_TEMP 'PSSnow'
+          Copy-Item -Path ./src -Destination $ModuleFolder -Recurse
+          Compress-Archive -Path $ModuleFolder -DestinationPath "./PSSnow-$Version.zip"
+
+          #Release notes: the version's section of the changelog
+          $Changelog = Get-Content -Path ./CHANGELOG.md -Raw
+          $Notes = if ($Changelog -match "(?ms)^## \[$([regex]::Escape($Version))\][^\n]*\n(.*?)(?=^## \[|\z)") { $Matches[1].Trim() } else { "PSSnow $Version" }
+          Set-Content -Path ./release-notes.md -Value $Notes -Encoding utf8
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v7
+        with:
+          name: PSSnow-${{ steps.version.outputs.version }}
+          path: PSSnow-${{ steps.version.outputs.version }}.zip
+
+      - name: Publish to the PowerShell Gallery
+        if: steps.version.outputs.published != 'True'
+        env:
+          PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
+        run: |
+          # PSResourceGet (in PowerShell 7.4+) rather than Publish-Module: it does not need the .NET SDK and does not
+          # add a tag per exported command (Publish-Module's tag list exceeds the 4000 character limit for this module)
+          Publish-PSResource -Path (Join-Path $env:RUNNER_TEMP 'PSSnow') -Repository PSGallery -ApiKey $env:PSGALLERY_API_KEY -Verbose
+
+      - name: Tag and create the GitHub release
+        if: steps.version.outputs.tagged != 'True'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $Version = '${{ steps.version.outputs.version }}'
+          gh release create "v$Version" "./PSSnow-$Version.zip" --target $env:GITHUB_SHA --title "PSSnow $Version" --notes-file ./release-notes.md
+          if ($LASTEXITCODE) { throw "Creating the release failed" }

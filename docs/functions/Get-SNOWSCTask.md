@@ -29,14 +29,20 @@ Gets a record from the sc_task table
 
 ### EXAMPLE 1
 ```powershell
-Get-SNOWTask -limit 1 -verbose
+Get-SNOWSCTask -number "SCTASK0010001"
+Returns a single catalog task by number
+```
+
+### EXAMPLE 2
+```powershell
+Get-SNOWSCTask -limit 1 -verbose
 Returns a single Task from the sc_task table
 ```
 
 ## PARAMETERS
 
 ### -parent
-{{ Fill parent Description }}
+Returns records where the 'parent' field matches this value.
 
 ```yaml
 Type: System.String
@@ -51,7 +57,7 @@ Accept wildcard characters: False
 ```
 
 ### -made_sla
-{{ Fill made_sla Description }}
+Returns records where the 'made_sla' field matches this value.
 
 ```yaml
 Type: System.Boolean
@@ -66,7 +72,7 @@ Accept wildcard characters: False
 ```
 
 ### -number
-{{ Fill number Description }}
+Returns records where the 'number' field matches this value.
 
 ```yaml
 Type: System.String
@@ -81,7 +87,7 @@ Accept wildcard characters: False
 ```
 
 ### -opened_by
-{{ Fill opened_by Description }}
+Returns records where the 'opened_by' field matches this value.
 
 ```yaml
 Type: System.String
@@ -96,7 +102,7 @@ Accept wildcard characters: False
 ```
 
 ### -state
-{{ Fill state Description }}
+Returns records where the 'state' field matches this value.
 
 ```yaml
 Type: System.String
@@ -111,7 +117,7 @@ Accept wildcard characters: False
 ```
 
 ### -impact
-{{ Fill impact Description }}
+Returns records where the 'impact' field matches this value.
 
 ```yaml
 Type: System.String
@@ -126,7 +132,7 @@ Accept wildcard characters: False
 ```
 
 ### -active
-{{ Fill active Description }}
+Returns records where the 'active' field matches this value.
 
 ```yaml
 Type: System.Boolean
@@ -141,7 +147,7 @@ Accept wildcard characters: False
 ```
 
 ### -priority
-{{ Fill priority Description }}
+Returns records where the 'priority' field matches this value.
 
 ```yaml
 Type: System.String
@@ -156,7 +162,7 @@ Accept wildcard characters: False
 ```
 
 ### -request
-{{ Fill request Description }}
+Returns records where the 'request' field matches this value.
 
 ```yaml
 Type: System.String
@@ -171,7 +177,7 @@ Accept wildcard characters: False
 ```
 
 ### -short_description
-{{ Fill short_description Description }}
+Returns records where the 'short_description' field matches this value.
 
 ```yaml
 Type: System.String
@@ -186,7 +192,7 @@ Accept wildcard characters: False
 ```
 
 ### -delivery_task
-{{ Fill delivery_task Description }}
+Returns records where the 'delivery_task' field matches this value.
 
 ```yaml
 Type: System.String
@@ -201,7 +207,7 @@ Accept wildcard characters: False
 ```
 
 ### -assignment_group
-{{ Fill assignment_group Description }}
+Returns records where the 'assignment_group' field matches this value.
 
 ```yaml
 Type: System.String
@@ -216,7 +222,7 @@ Accept wildcard characters: False
 ```
 
 ### -closed_by
-{{ Fill closed_by Description }}
+Returns records where the 'closed_by' field matches this value.
 
 ```yaml
 Type: System.String
@@ -231,7 +237,7 @@ Accept wildcard characters: False
 ```
 
 ### -urgency
-{{ Fill urgency Description }}
+Returns records where the 'urgency' field matches this value.
 
 ```yaml
 Type: System.String
@@ -246,7 +252,7 @@ Accept wildcard characters: False
 ```
 
 ### -company
-{{ Fill company Description }}
+Returns records where the 'company' field matches this value.
 
 ```yaml
 Type: System.String
@@ -261,7 +267,7 @@ Accept wildcard characters: False
 ```
 
 ### -assigned_to
-{{ Fill assigned_to Description }}
+Returns records where the 'assigned_to' field matches this value.
 
 ```yaml
 Type: System.String
@@ -276,7 +282,7 @@ Accept wildcard characters: False
 ```
 
 ### -approval
-{{ Fill approval Description }}
+Returns records where the 'approval' field matches this value.
 
 ```yaml
 Type: System.String
@@ -291,7 +297,7 @@ Accept wildcard characters: False
 ```
 
 ### -request_item
-{{ Fill request_item Description }}
+Returns records where the 'request_item' field matches this value.
 
 ```yaml
 Type: System.String
@@ -306,7 +312,7 @@ Accept wildcard characters: False
 ```
 
 ### -DisplayValue
-{{ Fill DisplayValue Description }}
+The query returns either the display value, the actual value in the database, or both.
 
 ```yaml
 Type: System.String
@@ -321,7 +327,7 @@ Accept wildcard characters: False
 ```
 
 ### -ExcludeReferenceLinks
-{{ Fill ExcludeReferenceLinks Description }}
+Removes http links from reference fields
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -336,7 +342,7 @@ Accept wildcard characters: False
 ```
 
 ### -Fields
-{{ Fill Fields Description }}
+Which fields should be returned
 
 ```yaml
 Type: System.Array
@@ -351,7 +357,7 @@ Accept wildcard characters: False
 ```
 
 ### -Limit
-{{ Fill Limit Description }}
+Maximum number of records to return
 
 ```yaml
 Type: System.Int32
@@ -366,7 +372,7 @@ Accept wildcard characters: False
 ```
 
 ### -Offset
-{{ Fill Offset Description }}
+Number of records to skip, disables automatic pagination
 
 ```yaml
 Type: System.Int32
@@ -381,7 +387,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -396,7 +402,7 @@ Accept wildcard characters: False
 ```
 
 ### -Query
-{{ Fill Query Description }}
+Can be copied directly from the snow web gui
 
 ```yaml
 Type: System.String
@@ -411,7 +417,7 @@ Accept wildcard characters: False
 ```
 
 ### -RestrictDomain
-{{ Fill RestrictDomain Description }}
+Includes records from domains the logged in user is not configured to access (sysparm_query_no_domain). Only available to system administrators or the query_no_domain_table_api role.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -426,7 +432,7 @@ Accept wildcard characters: False
 ```
 
 ### -Sys_ID
-{{ Fill Sys_ID Description }}
+The sys_id of a record to return directly
 
 ```yaml
 Type: System.String
@@ -441,7 +447,7 @@ Accept wildcard characters: False
 ```
 
 ### -SysParmView
-{{ Fill SysParmView Description }}
+UI view for which to render the data. Determines the fields returned in the response.
 
 ```yaml
 Type: System.String
@@ -468,8 +474,7 @@ Uses Get-SNOWObject as a template function.
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWSCTask.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWSCTask.md)
+[https://github.com/insomniacc/PSSnow/wiki/Get-SNOWSCTask](https://github.com/insomniacc/PSSnow/wiki/Get-SNOWSCTask)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

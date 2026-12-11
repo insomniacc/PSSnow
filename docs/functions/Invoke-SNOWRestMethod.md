@@ -37,7 +37,7 @@ $Response = Invoke-SNOWRestMethod -uri "api/now/v2/table/sys_user" -Method "POST
 ## PARAMETERS
 
 ### -Uri
-{{ Fill Uri Description }}
+An absolute URI or one relative to the instance, e.g api/now/v2/table/incident
 
 ```yaml
 Type: System.String
@@ -52,7 +52,7 @@ Accept wildcard characters: False
 ```
 
 ### -Method
-{{ Fill Method Description }}
+The HTTP method
 
 ```yaml
 Type: System.String
@@ -67,7 +67,7 @@ Accept wildcard characters: False
 ```
 
 ### -Body
-{{ Fill Body Description }}
+The request body
 
 ```yaml
 Type: System.Object
@@ -82,7 +82,7 @@ Accept wildcard characters: False
 ```
 
 ### -Headers
-{{ Fill Headers Description }}
+Additional request headers (authentication is added automatically)
 
 ```yaml
 Type: System.Collections.Hashtable
@@ -97,7 +97,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -124,6 +124,5 @@ Please use Invoke-SNOWWebRequest instead.
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Invoke-SNOWRestMethod.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Invoke-SNOWRestMethod.md)
-
+[https://github.com/insomniacc/PSSnow/wiki/Invoke-SNOWRestMethod](https://github.com/insomniacc/PSSnow/wiki/Invoke-SNOWRestMethod)
 

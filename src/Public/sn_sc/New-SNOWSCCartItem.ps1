@@ -7,7 +7,7 @@ function New-SNOWSCCartItem {
     .EXAMPLE
         #todo
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWSCCartItem.md
+        https://github.com/insomniacc/PSSnow/wiki/New-SNOWSCCartItem
     .LINK
         https://docs.servicenow.com/csh?topicname=c_ServiceCatalogAPI.html&version=latest
     .NOTES
@@ -22,14 +22,17 @@ function New-SNOWSCCartItem {
         $Sys_ID,
         [Parameter()]
         [hashtable]
+        #Catalog item variables (name/value pairs)
         $Properties,
         [Parameter()]
-        [ValidateRange(0, [int]::MaxValue)]
+        [ValidateRange(1, [int]::MaxValue)]
         [int]
+        #Quantity to order
         $Quantity = 1,
         [Parameter()]
         [ValidateScript({ $_ | Confirm-SysID -ValidateScript })]
         [string]
+        #The sys_id of the user the item is requested for
         $RequestedFor,
         [Parameter()]
         [ValidateCount(0,50)]
@@ -39,18 +42,21 @@ function New-SNOWSCCartItem {
         $AlsoRequestFor,
         [Parameter()]
         [switch]
+        #Checks out the cart after adding the item
         $Checkout,
         [Parameter()]
         [switch]
+        #Returns the cart (or the request with -Checkout)
         $PassThru
     )
 
     Begin {
-        $BaseURL = "https://$($Script:SNOWAuth.Instance).service-now.com/api/sn_sc/servicecatalog/items"
+        $BaseURL = "api/sn_sc/servicecatalog/items"
         $Headers = @{
-            'Accept'       = 'application/json'
-            'Content-Type' = 'application/json'
+            'Accept' = 'application/json'
         }
+        #Charset is required for 5.1 to send non ASCII characters correctly
+        $ContentType = 'application/json;charset=utf-8'
     }
     Process {
         $URI = "$BaseURL/$Sys_ID/add_to_cart"
@@ -77,6 +83,7 @@ function New-SNOWSCCartItem {
             $RestSplat = @{
                 Method = "POST"
                 Headers = $Headers
+                ContentType = $ContentType
                 URI = $URI
                 Body = $Body
             }

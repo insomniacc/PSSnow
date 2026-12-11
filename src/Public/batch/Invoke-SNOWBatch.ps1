@@ -8,7 +8,7 @@ function Invoke-SNOWBatch {
     .INPUTS
         An array of 'requests'. These can be collected from supported commands by either issuing the -AsBatchRequest parameter or simply wrapping those commands with Invoke-SNOWBatch -scriptblock { <supported commands go here> }
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Invoke-SNOWBatch.md
+        https://github.com/insomniacc/PSSnow/wiki/Invoke-SNOWBatch
     .LINK
         https://docs.servicenow.com/csh?topicname=batch-api.html&version=latest
     .EXAMPLE
@@ -54,7 +54,18 @@ function Invoke-SNOWBatch {
         $SNOWRequests = $UsersToDisable | Set-SNOWUser -active $false -AsBatchRequest
         Invoke-SNOWBatch -Requests $SNOWRequests
         Gets all the active users from a specific department, creates requests (as an array) to disable them all, passes that array into the Invoke-SNOWBatch to make the calls via the Batch API.
+    .EXAMPLE
+        function Disable-Users($UserNames){
+            Invoke-SNOWBatch -ScriptBlock {
+                foreach($UserName in $UserNames){
+                    Get-SNOWUser -user_name $UserName -Fields sys_id | Set-SNOWUser -active $false
+                }
+            }
+        }
+        The scriptblock runs in the caller's scope, so local variables can be used. Supported commands (New/Set/Remove table commands, New-SNOWAttachment, New-SNOWImport) are batched, any other commands (e.g Get-SNOWUser) run as normal.
     .NOTES
+        Failed requests within a batch (status code 400 or above) are written as errors, the full response is still returned.
+        Requests that ServiceNow could not process within a batch (unserviced_requests, e.g due to size or time limits) are resubmitted up to -MaxRetries times.
         -Parallel uses Invoke-Parallel by RamblingCookieMonster: https://github.com/RamblingCookieMonster/PowerShell/blob/master/Invoke-Parallel.ps1
     #> 
 
@@ -68,6 +79,7 @@ function Invoke-SNOWBatch {
         #This can be used to wrap supported commands in a scriptblock. Instead of making individual calls they will be automatically grouped and sent to the batch API.
         $ScriptBlock,
         [Parameter()]
+        [ValidateRange(1, [int]::MaxValue)]
         [int]
         #How many requests should go into each batch. Too high and the calls could timeout.
         $BatchSize = 150,
@@ -79,127 +91,108 @@ function Invoke-SNOWBatch {
         [int]
         [ValidateRange(1, 20)]
         #How many parallel calls to make against the Batch API
-        $Threads = 3
+        $Threads = 3,
+        [Parameter()]
+        [ValidateRange(0, 10)]
+        [int]
+        #How many times requests that were not serviced (unserviced_requests) are resubmitted
+        $MaxRetries = 2
     )
-    
+
     begin {
-        $URI = "https://$($script:SNOWAuth.instance).service-now.com/api/now/v1/batch"
-        
+        $URI = "api/now/v1/batch"
         # This will be used as an identifier across split batches
         $BatchGUID = (New-Guid).Guid
-
-        if($PSBoundParameters.ContainsKey('ScriptBlock')){
-            $InputScript = $ScriptBlock.ToString()
-            if($InputScript -like "*-AsBatchRequest*"){
-                Throw "The provided scriptblock cannot contain any commands with -AsBatchRequest already specified."
-            }
-
-            # Get a list of all the supported batch commands in the module
-            $ModuleName = (Get-Command "Invoke-SNOWBatch").Source
-            $ModuleCommands = Get-Command -Module $ModuleName
-            $SupportedBatchCommands = ($ModuleCommands | Where-Object {$_.Parameters.ContainsKey('AsBatchRequest')}).Name
-
-            # Get all PSSnow module commands within the scriptblock
-            $ScriptBlockCommands = select-string "(?i)([\w]+-SNOW[\w]+)" -InputObject $InputScript -AllMatches 
-            $ScriptBlockCommands = $ScriptBlockCommands.Matches.value | Sort-Object -Unique | Where-Object {$_ -in $SupportedBatchCommands}
-            if(-not $ScriptBlockCommands){
-                Write-Warning "There are no batch supported commands in the provided script block."
-                return
-            }
-
-            # Append the AsBatchRequest parameter to all supported commands in the scriptblock
-            $ScriptBlockCommands.Foreach({
-                $InputScript = $InputScript -replace $_,"$_ -AsBatchRequest"
-            })
-            
-            #? Invoke the script and capture the output
-            $InputScript = [scriptblock]::Create($InputScript)
-            $Requests = $InputScript.Invoke()
-        } 
+        $ModuleManifest = Join-Path $MyInvocation.MyCommand.Module.ModuleBase "PSSnow.psd1"
     }
-    
+
     process {
-        #? Calculate how many batches are required
-        $RequestCount = ($Requests | Measure-Object).count
-        if($RequestCount -eq 0){ return }
-
-        if($RequestCount -gt $BatchSize){
-            $BatchCount = [Math]::Ceiling($RequestCount/$BatchSize)
-        }else{
-            $BatchCount = 1
+        if($PSCmdlet.ParameterSetName -eq 'ScriptBlock'){
+            #? The scriptblock is invoked as is (in the caller's scope), supported commands return batch requests while batch mode is set
+            $script:SNOWBatchMode = $true
+            try{
+                $Requests = & $ScriptBlock
+            }finally{
+                $script:SNOWBatchMode = $false
+            }
         }
 
-        #? Split the requests into batches
-        $Batches = [System.Collections.ArrayList]@()
-        $Offset = 0
-        for($i=0;$i -lt $BatchCount;$i++){
-            [void]$Batches.add(
+        #? Only keep batch requests, any other output (e.g from Get commands in the scriptblock) is discarded
+        $Requests = @($Requests | Where-Object { $_ -is [hashtable] -and $_.ContainsKey('id') -and $_.ContainsKey('url') -and $_.ContainsKey('method') })
+        if($Requests.Count -eq 0){
+            Write-Warning "There are no batch requests to submit."
+            return
+        }
+
+        if(-not $PSCmdlet.ShouldProcess("$($Requests.Count) Requests in $([Math]::Ceiling($Requests.Count/$BatchSize)) Batches", $PsCmdlet.MyInvocation.InvocationName)){
+            return
+        }
+
+        $Attempt = 0
+        Do{
+            #? Split the requests into batches
+            $Batches = for($Offset = 0; $Offset -lt $Requests.Count; $Offset += $BatchSize){
                 [PSCustomObject]@{
-                    batch_request_id = "PSSnow BATCH $i ($BatchGuid)"
-                    rest_requests = @($Requests | Select-Object -first $BatchSize -skip $Offset)
+                    batch_request_id = "PSSnow BATCH $($Offset/$BatchSize) ($BatchGUID)"
+                    #? Array slices rather than Select-Object -First, which adds a StopUpstreamCommandsException to -ErrorVariable on PS 5.1
+                    rest_requests    = @($Requests[$Offset..([Math]::Min($Offset + $BatchSize, $Requests.Count) - 1)])
                 }
-            )
-            $Offset += $BatchSize
-        }
-        
-        if($PSCmdlet.ShouldProcess("$RequestCount Requests in $BatchCount Batches", $PsCmdlet.MyInvocation.InvocationName)){
-            if($BatchCount -gt 1 -and $Parallel.IsPresent){
+            }
+
+            $Responses = if(@($Batches).Count -gt 1 -and $Parallel.IsPresent){
                 $Batches | Invoke-Parallel -Throttle $Threads -Verbose:$False -ScriptBlock {
+                    Import-Module $using:ModuleManifest
                     $using:SNOWAuth | Set-SNOWAuth
-                    $Batch = $_
-                    Write-Verbose "Submitting $($Batch.batch_request_id)"
-                    $Body = $Batch | ConvertTo-JSON -Depth 10 -Compress
-
-                    $RestMethodSplat = @{
-                        URI = $Using:URI
-                        Method = 'POST'
-                        Body = $Body
-                        ContentType = 'application/json'
-                        Verbose = $false
-                    }
-                    $Response = Invoke-SNOWWebRequest -UseRestMethod @RestMethodSplat
-
-                    $Response.serviced_requests.Foreach({
-                        $_.body = ConvertFrom-JSON -InputObject ([System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($_.body)))
-                        # Check status codes or status text?
-                    })
-
-                    if($Response.unserviced_requests){
-                        Write-Warning "unserviced_requests were returned within $($Batch.batch_request_id)"
-                        #todo handle these depending on the cause, if due to timeout or similar, pass back in as new batches.
-                        #potentially could use recursion as long as there's a way to prevent infinite loops.
-                    }
-
-                    $Response
+                    $Body = $_ | ConvertTo-Json -Depth 10 -Compress
+                    Invoke-SNOWWebRequest -UseRestMethod -URI $using:URI -Method 'POST' -Body $Body -ContentType 'application/json;charset=utf-8' -Verbose:$false
                 }
             }else{
                 foreach($Batch in $Batches){
                     Write-Verbose "Submitting $($Batch.batch_request_id)"
-                    $Body = $Batch | ConvertTo-JSON -Depth 10 -Compress
-
-                    $RestMethodSplat = @{
-                        URI = $URI
-                        Method = 'POST'
-                        Body = $Body
-                        ContentType = 'application/json'
-                        Verbose = $false
-                    }
-                    $Response = Invoke-SNOWWebRequest -UseRestMethod @RestMethodSplat
-                    
-                    $Response.serviced_requests.Foreach({
-                        $_.body = ConvertFrom-JSON -InputObject ([System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($_.body)))
-                        # Check status codes or status text?
-                    })
-
-                    if($Response.unserviced_requests){
-                        Write-Warning "unserviced_requests were returned within $($Batch.batch_request_id)"
-                        #todo handle these depending on the cause, if due to timeout or similar, pass back in as new batches.
-                        #potentially could use recursion as long as there's a way to prevent infinite loops.
-                    }
-
-                    $Response
+                    $Body = $Batch | ConvertTo-Json -Depth 10 -Compress
+                    Invoke-SNOWWebRequest -UseRestMethod -URI $URI -Method 'POST' -Body $Body -ContentType 'application/json;charset=utf-8' -Verbose:$false
                 }
-            }     
-        }
+            }
+
+            $Unserviced = @()
+            foreach($Response in $Responses){
+                foreach($ServicedRequest in $Response.serviced_requests){
+                    #Some responses (e.g DELETE) have no body
+                    if($ServicedRequest.body -is [string]){
+                        $DecodedBody = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($ServicedRequest.body))
+                        #? A response cut short by the batch output size limit (status 500) is partial JSON followed by an error, it is kept as text
+                        #Checked before parsing, as a caught parse error would still be added to the caller's -ErrorVariable
+                        if($ServicedRequest.status_code -lt 400 -or $DecodedBody -match '^\s*\{\s*"error"'){
+                            try{
+                                $ServicedRequest.body = ConvertFrom-JSON -InputObject $DecodedBody -ErrorAction Stop
+                            }catch{
+                                $ServicedRequest.body = $DecodedBody
+                            }
+                        }else{
+                            $ServicedRequest.body = $DecodedBody
+                        }
+                    }
+                    if($ServicedRequest.status_code -ge 400){
+                        $Request = $Requests | Where-Object {$_.id -eq $ServicedRequest.id}
+                        $BodyMessage = if($ServicedRequest.body -is [string] -and $ServicedRequest.body -match '"error":\{"message":"([^"]+)"[^{]*$'){ $Matches[1] }else{ $ServicedRequest.body.error.message }
+                        $Reason = @(@($BodyMessage, $ServicedRequest.error_message, $ServicedRequest.status_text) | Where-Object {$_})[0]
+                        Write-Error "Batch request $($ServicedRequest.id) [$($Request.method) $($Request.url)] failed with status $($ServicedRequest.status_code): $Reason" -TargetObject $ServicedRequest
+                    }
+                }
+                $Unserviced += @($Response.unserviced_requests | Where-Object {$_})
+                $Response
+            }
+
+            #? Resubmit any requests that ServiceNow did not get to (size or time limits)
+            if($Unserviced.Count -gt 0){
+                $Requests = @($Requests | Where-Object {$_.id -in $Unserviced})
+                if($Attempt -lt $MaxRetries){
+                    Write-Warning "$($Unserviced.Count) request(s) were not serviced, resubmitting (attempt $($Attempt + 1) of $MaxRetries)"
+                }else{
+                    Write-Error "$($Unserviced.Count) request(s) were not serviced after $MaxRetries retries: $($Unserviced -join ', ')"
+                }
+            }
+            $Attempt++
+        }While($Unserviced.Count -gt 0 -and $Attempt -le $MaxRetries)
     }
 }

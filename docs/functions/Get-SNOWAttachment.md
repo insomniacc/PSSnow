@@ -47,28 +47,35 @@ Provide the sys_id of an attachment to look it up directly
 ### EXAMPLE 2
 ```powershell
 Get-SNOWAttachment -Sys_ID a73f6d2447292110d3e5fa8bd36d4304 -PassThru
-Downloads and returns the binary data for the attachment
+Downloads and returns the attachment content in the 'content' property. Text, JSON and XML files are returned as text, anything else as a byte array.
 ```
 
 ### EXAMPLE 3
+```powershell
+$Attachment = Get-SNOWAttachment -Sys_ID a73f6d2447292110d3e5fa8bd36d4304 -PassThru
+[System.IO.File]::WriteAllBytes("C:\temp\$($Attachment.file_name)", $Attachment.content)
+Saves binary content returned with -PassThru
+```
+
+### EXAMPLE 4
 ```powershell
 Get-SNOWAttachment -Sys_ID a73f6d2447292110d3e5fa8bd36d4304 -PassThru -OutputDestination "c:\temp"
 Downloads and saves the attachment into the specified destination folder with the original filename
 ```
 
-### EXAMPLE 4
+### EXAMPLE 5
 ```powershell
 Get-SNOWAttachment -Sys_ID a73f6d2447292110d3e5fa8bd36d4304 -PassThru -OutputDestination "c:\temp" -OutputFilename "NewFilename.jpg"
 Downloads and saves the attachment into the specified destination with a different filename.
 ```
 
-### EXAMPLE 5
+### EXAMPLE 6
 ```powershell
 Get-SNOWUser -user_name "bruce.wayne" | Get-SNOWAttachment -PassThru -OutputDestination "c:\temp"
 Pipe any Get-SNOW* table command to get all the associated attachments and save them into the output destination
 ```
 
-### EXAMPLE 6
+### EXAMPLE 7
 ```powershell
 Get-SNOWUser -user_name "bruce.wayne" | Get-SNOWAttachment
 Pipe any Get-SNOW* table command to get all the associated attachment records
@@ -77,7 +84,7 @@ Pipe any Get-SNOW* table command to get all the associated attachment records
 ## PARAMETERS
 
 ### -Sys_ID
-{{ Fill Sys_ID Description }}
+The sys_id of an attachment record
 
 ```yaml
 Type: System.String
@@ -92,7 +99,8 @@ Accept wildcard characters: False
 ```
 
 ### -SNOWObject
-{{ Fill SNOWObject Description }}
+Any record with a sys_id (e.g from a Get-SNOW* command).
+Returns its attachments, or the attachment itself if an attachment record is piped
 
 ```yaml
 Type: System.Management.Automation.PSObject
@@ -122,7 +130,7 @@ Accept wildcard characters: False
 ```
 
 ### -Offset
-{{ Fill Offset Description }}
+Number of records to skip
 
 ```yaml
 Type: System.Int32
@@ -137,7 +145,7 @@ Accept wildcard characters: False
 ```
 
 ### -Limit
-{{ Fill Limit Description }}
+Maximum number of attachment records to return
 
 ```yaml
 Type: System.Int32
@@ -152,7 +160,8 @@ Accept wildcard characters: False
 ```
 
 ### -PassThru
-{{ Fill PassThru Description }}
+Downloads the attachment content.
+Text, JSON and XML content is returned as text, anything else as a byte array
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -167,7 +176,7 @@ Accept wildcard characters: False
 ```
 
 ### -OutputDestination
-{{ Fill OutputDestination Description }}
+Folder to save attachments to (implies -PassThru)
 
 ```yaml
 Type: System.String
@@ -182,7 +191,7 @@ Accept wildcard characters: False
 ```
 
 ### -OutputFilename
-{{ Fill OutputFilename Description }}
+File name to save the attachment as (defaults to the original file name)
 
 ```yaml
 Type: System.String
@@ -197,7 +206,7 @@ Accept wildcard characters: False
 ```
 
 ### -Force
-{{ Fill Force Description }}
+Creates the destination folder if needed and overwrites existing files without prompting
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -212,7 +221,7 @@ Accept wildcard characters: False
 ```
 
 ### -PaginationAmount
-{{ Fill PaginationAmount Description }}
+Records per page when paginating
 
 ```yaml
 Type: System.Int32
@@ -227,7 +236,7 @@ Accept wildcard characters: False
 ```
 
 ### -DisregardSourceTable
-{{ Fill DisregardSourceTable Description }}
+Matches attachments on the parent sys_id only, ignoring the table name of the piped object
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -273,7 +282,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -300,8 +309,7 @@ Default max file size is 1024MB.
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWAttachment.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWAttachment.md)
+[https://github.com/insomniacc/PSSnow/wiki/Get-SNOWAttachment](https://github.com/insomniacc/PSSnow/wiki/Get-SNOWAttachment)
 
 [https://docs.servicenow.com/csh?topicname=c_AttachmentAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_AttachmentAPI.html&version=latest)
-
 

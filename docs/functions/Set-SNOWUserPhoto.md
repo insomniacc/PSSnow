@@ -31,7 +31,7 @@ Updates a user photo
 ## PARAMETERS
 
 ### -Filepath
-{{ Fill Filepath Description }}
+Path to the image file
 
 ```yaml
 Type: System.IO.FileInfo
@@ -61,7 +61,7 @@ Accept wildcard characters: False
 ```
 
 ### -PassThru
-{{ Fill PassThru Description }}
+Returns the new attachment record
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -76,7 +76,7 @@ Accept wildcard characters: False
 ```
 
 ### -AsBatchRequest
-{{ Fill AsBatchRequest Description }}
+Returns the request for Invoke-SNOWBatch instead of making the call
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -122,7 +122,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -148,8 +148,7 @@ PSCustomObject. The full table record (requires -PassThru).
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWUserPhoto.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWUserPhoto.md)
+[https://github.com/insomniacc/PSSnow/wiki/Set-SNOWUserPhoto](https://github.com/insomniacc/PSSnow/wiki/Set-SNOWUserPhoto)
 
 [https://docs.servicenow.com/csh?topicname=c_AttachmentAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_AttachmentAPI.html&version=latest)
-
 

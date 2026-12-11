@@ -8,17 +8,26 @@ schema: 2.0.0
 # New-SNOWImport
 
 ## SYNOPSIS
-Sends a new record to the import API
+Sends new record/s to the import API
 
 ## SYNTAX
 
+### Single (Default)
 ```
-New-SNOWImport [-Table] <String> [-Properties] <Hashtable> [-AsBatchRequest]
- [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-SNOWImport -Table <String> -Properties <Hashtable> [-AsBatchRequest] [-ProgressAction <ActionPreference>]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
+```
+
+### Multiple
+```
+New-SNOWImport -Table <String> -Records <Hashtable[]> [-MultiImportSetID <String>] [-RunAfter <String>]
+ [-AsBatchRequest] [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
-The import API can be used to push data into staging tables with transform maps
+The import API can be used to push data into staging tables with transform maps.
+-Properties inserts a single record and runs the transform synchronously.
+-Records inserts multiple records in a single call (insertMultiple), transforms run asynchronously by default.
 
 ## EXAMPLES
 
@@ -37,10 +46,19 @@ $Imports = ForEach($Movie in $Movies){
 $Imports.result | Group-Object status | Select Count,Name
 ```
 
+### EXAMPLE 2
+```powershell
+$Records = Import-Csv -Path "C:\temp\movies.csv" | ForEach-Object {
+    @{ "Title" = $_."Movie Title"; "Director" = $_.Director }
+}
+New-SNOWImport -Table "u_moviesimport" -Records $Records
+Inserts all records in a single call. Keys are column labels by default (configurable in sys_rest_insert_multiple).
+```
+
 ## PARAMETERS
 
 ### -Table
-{{ Fill Table Description }}
+The staging (import set) table name
 
 ```yaml
 Type: System.String
@@ -48,29 +66,74 @@ Parameter Sets: (All)
 Aliases:
 
 Required: True
-Position: 1
+Position: Named
 Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
 ### -Properties
-{{ Fill Properties Description }}
+A single record as field name/value pairs
 
 ```yaml
 Type: System.Collections.Hashtable
-Parameter Sets: (All)
+Parameter Sets: Single
 Aliases:
 
 Required: True
-Position: 2
+Position: Named
 Default value: None
 Accept pipeline input: True (ByValue)
 Accept wildcard characters: False
 ```
 
+### -Records
+Multiple records to insert in one call (insertMultiple)
+
+```yaml
+Type: System.Collections.Hashtable[]
+Parameter Sets: Multiple
+Aliases:
+
+Required: True
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -MultiImportSetID
+Adds the import to an existing Multi Import Set
+
+```yaml
+Type: System.String
+Parameter Sets: Multiple
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -RunAfter
+The sys_id of an import set that must complete before this one runs (asynchronous transforms only)
+
+```yaml
+Type: System.String
+Parameter Sets: Multiple
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
 ### -AsBatchRequest
-{{ Fill AsBatchRequest Description }}
+Returns the request for Invoke-SNOWBatch instead of making the call
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -116,7 +179,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -141,8 +204,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWImport.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWImport.md)
+[https://github.com/insomniacc/PSSnow/wiki/New-SNOWImport](https://github.com/insomniacc/PSSnow/wiki/New-SNOWImport)
 
 [https://docs.servicenow.com/csh?topicname=c_ImportSetAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_ImportSetAPI.html&version=latest)
-
 

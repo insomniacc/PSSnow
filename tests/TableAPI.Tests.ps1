@@ -1,5 +1,5 @@
-$ModulePath = ($PSScriptRoot | Split-Path -parent) + "\src"
-$ProjectName = $PSScriptRoot | Split-Path -parent | Split-Path -leaf
+$ModulePath = Join-Path ($PSScriptRoot | Split-Path -parent) "src"
+$ProjectName = "PSSnow"
 Import-Module "$ModulePath\$ProjectName.psd1" -Force -ErrorAction Stop
 
 InModuleScope $ProjectName {
@@ -60,9 +60,7 @@ InModuleScope $ProjectName {
             Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter {
                 $UseRestMethod.IsPresent
             } -MockWith { 
-                for( $i=0; $i -lt 20; $i++){
-                    $RestMethodResponse
-                } 
+                $RestMethodResponse
             }
 
             Mock -CommandName Invoke-SNOWWebRequest -MockWith {
@@ -75,17 +73,157 @@ InModuleScope $ProjectName {
         }
 
         It "Should paginate, trim, and return an exact number of records (While using limit)" {
-            $Output = Invoke-SNOWTableREAD -Parameters @{Limit = 101} -Table "sys_user" -PaginationAmount 20
-            $Output.count | Should -BeExactly 101
-            Should -Invoke Invoke-SNOWWebRequest -ParameterFilter {
-                $UseRestMethod.IsPresent
-            } -Exactly 6
+            $Output = Invoke-SNOWTableREAD -Parameters @{Limit = 23} -Table "sys_user" -PaginationAmount 5
+            $Output.count | Should -BeExactly 23
+            Should -Invoke Invoke-SNOWWebRequest -Exactly 5
         }
 
         It "Should return all records (While omitting limit)" {
             $Output = Invoke-SNOWTableREAD -Parameters @{} -Table "sys_user" -PaginationAmount 5
             $Output.count | Should -BeExactly 100
             Should -Invoke Invoke-SNOWWebRequest -Exactly 20          
+        }
+
+        It "Should stop paginating at X-Total-Count even if a next link is always returned" {
+            Mock -CommandName Invoke-SNOWWebRequest -MockWith { $WebRequestResponsePaged }
+            $Output = Invoke-SNOWTableREAD -Parameters @{} -Table "sys_user" -PaginationAmount 100
+            #X-Total-Count is 622 in the mocked response, so 7 pages of 100
+            Should -Invoke Invoke-SNOWWebRequest -Exactly 7
+            $Output.count | Should -BeExactly 35
+        }
+
+        It "Should fall back to the default page size if pagination is not set" {
+            $Output = Invoke-SNOWTableREAD -Parameters @{} -Table "sys_user" -PaginationAmount 0
+            Should -Invoke Invoke-SNOWWebRequest -ParameterFilter { $URI -like '*sysparm_limit=1000&sysparm_offset=0' } -Exactly 1
+        }
+
+        It "Should make a single call when looking up a record by number" {
+            $Output = Invoke-SNOWTableREAD -Parameters @{number = 'SCTASK0010001'} -Table "sc_task"
+            $Output | Should -Not -BeNullOrEmpty
+            Should -Invoke Invoke-SNOWWebRequest -Exactly 1
+            Should -Invoke Invoke-SNOWWebRequest -ParameterFilter { $UseRestMethod.IsPresent -and $URI -like '*`?number=SCTASK0010001&sysparm_limit=1000' } -Exactly 1
+        }
+
+        It "Should make a single call when looking up a record by sys_id" {
+            $Output = Invoke-SNOWTableREAD -Parameters @{sys_id = '02826bf03710200044e0bfc8bcbe5d3f'} -Table "sys_user"
+            Should -Invoke Invoke-SNOWWebRequest -ParameterFilter { $UseRestMethod.IsPresent -and $URI -like '*/sys_user/02826bf03710200044e0bfc8bcbe5d3f?*' } -Exactly 1
+        }
+
+        It "Should include `$false boolean filters" {
+            $Output = Invoke-SNOWTableREAD -Parameters @{active = $false; limit = 1} -Table "sys_user"
+            Should -Invoke Invoke-SNOWWebRequest -ParameterFilter { $URI -like '*`?active=false&sysparm_limit=1' } -Exactly 1
+        }
+
+        It "Should send additional field parameters as name-value pairs alongside -query" {
+            #An encoded query does not match display values (e.g state=Closed), name-value pairs do
+            $Output = Invoke-SNOWTableREAD -Parameters @{query = 'active=true^ORDERBYname'; number = 'SCTASK0010001'} -Table "sc_task"
+            Should -Invoke Invoke-SNOWWebRequest -ParameterFilter { $URI -like '*`?number=SCTASK0010001&sysparm_query=active%3Dtrue%5EORDERBYname&sysparm_limit=1000' } -Exactly 1
+        }
+    }
+
+    Describe "Invoke-SNOWTableREAD ordering" {
+        BeforeAll {
+            Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter { $UseRestMethod.IsPresent } -MockWith { $RestMethodResponse }
+            Mock -CommandName Invoke-SNOWWebRequest -MockWith { $WebRequestResponseNotPaged }
+        }
+
+        It "Should order by sys_id when paginating without a query" {
+            Invoke-SNOWTableREAD -Parameters @{} -Table "sys_user" | Out-Null
+            Should -Invoke Invoke-SNOWWebRequest -Exactly 1 -ParameterFilter { $URI -like '*?sysparm_query=ORDERBYsys_id&sysparm_limit=1000&sysparm_offset=0' }
+        }
+
+        It "Should append an order to a query without one when paginating" {
+            Invoke-SNOWTableREAD -Parameters @{query = 'active=true'} -Table "sys_user" | Out-Null
+            Should -Invoke Invoke-SNOWWebRequest -Exactly 1 -ParameterFilter { $URI -like '*?sysparm_query=active%3Dtrue%5EORDERBYsys_id&*' }
+        }
+
+        It "Should keep a user defined order" {
+            Invoke-SNOWTableREAD -Parameters @{query = 'active=true^ORDERBYDESCsys_created_on'} -Table "sys_user" | Out-Null
+            Should -Invoke Invoke-SNOWWebRequest -Exactly 1 -ParameterFilter { $URI -like '*?sysparm_query=active%3Dtrue%5EORDERBYDESCsys_created_on&*' -and $URI -notlike '*ORDERBYsys_id*' }
+        }
+
+        It "Should not add an order to single page requests" {
+            Invoke-SNOWTableREAD -Parameters @{query = 'active=true'; limit = 5} -Table "sys_user" | Out-Null
+            Should -Invoke Invoke-SNOWWebRequest -Exactly 1 -ParameterFilter { $URI -like '*?sysparm_query=active%3Dtrue&sysparm_limit=5' }
+        }
+
+        It "Should keep name-value pair filters (display values are supported) and order them when paginating" {
+            Invoke-SNOWTableREAD -Parameters @{state = 'Closed'} -Table "incident" | Out-Null
+            Should -Invoke Invoke-SNOWWebRequest -Exactly 1 -ParameterFilter { $URI -like '*incident?state=Closed&sysparm_query=ORDERBYsys_id&sysparm_limit=1000&sysparm_offset=0' }
+        }
+
+        It "Should combine name-value pair filters with -query when paginating" {
+            Invoke-SNOWTableREAD -Parameters @{state = 'Closed'; query = 'priority=1'} -Table "incident" | Out-Null
+            Should -Invoke Invoke-SNOWWebRequest -Exactly 1 -ParameterFilter { $URI -like '*incident?state=Closed&sysparm_query=priority%3D1%5EORDERBYsys_id&sysparm_limit=1000&sysparm_offset=0' }
+        }
+    }
+
+    Describe "ConvertTo-QueryString" {
+        It "Should percent encode values as UTF-8" {
+            ConvertTo-QueryString -BaseURL "api/now/v2/table/sys_user" -QueryParameters @{last_name = "M$([char]0xFC)ller & S$([char]0xF8)n"} |
+                Should -BeExactly "api/now/v2/table/sys_user?last_name=M%C3%BCller%20%26%20S%C3%B8n"
+        }
+
+        It "Should keep `$false and 0, but skip empty values" {
+            $Output = ConvertTo-QueryString -BaseURL "x" -QueryParameters ([ordered]@{a = $false; b = 0; c = ""; d = $null})
+            $Output | Should -BeExactly "x?a=false&b=0"
+        }
+
+        It "Should return the base URL with an empty query when there are no parameters" {
+            ConvertTo-QueryString -BaseURL "x" -QueryParameters @{} | Should -BeExactly "x"
+        }
+    }
+
+    Describe "Error handling" {
+        It "Should continue processing pipeline input after a failed record (non-terminating errors)" {
+            Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter { $URI -like '*/02826bf03710200044e0bfc8bcbe5d3f' } -MockWith { Write-Error "Operation Failed" }
+            Mock -CommandName Invoke-SNOWWebRequest -MockWith { $RestMethodResponse }
+            $Records = @(
+                [PSCustomObject]@{ sys_id = "02826bf03710200044e0bfc8bcbe5d3f" }
+                [PSCustomObject]@{ sys_id = "574ed78647e92110d3e5fa8bd36d437e" }
+            )
+            $Output = $Records | Set-SNOWUser -middle_name "thomas" -PassThru -ErrorVariable SetErrors -ErrorAction SilentlyContinue
+            $SetErrors | Should -Not -BeNullOrEmpty
+            @($Output).Count | Should -Be 1
+            Should -Invoke Invoke-SNOWWebRequest -Exactly 2
+        }
+
+        It "Should still stop on errors with -ErrorAction Stop" {
+            Mock -CommandName Invoke-SNOWWebRequest -MockWith { Write-Error "Operation Failed" }
+            { Set-SNOWUser -Sys_ID "02826bf03710200044e0bfc8bcbe5d3f" -middle_name "thomas" -ErrorAction Stop } | Should -Throw "*Operation Failed*"
+        }
+    }
+
+    Describe "User passwords" {
+        BeforeAll {
+            Mock -CommandName Invoke-SNOWWebRequest -MockWith { $RestMethodResponse }
+        }
+
+        It "Should accept a <Type> password and set sysparm_input_display_value" -ForEach @(
+            @{ Type = "SecureString"; Password = (ConvertTo-SecureString "P@ssw0rd!" -AsPlainText -Force) }
+            @{ Type = "string"; Password = "P@ssw0rd!" }
+        ) {
+            Set-SNOWUser -Sys_ID "02826bf03710200044e0bfc8bcbe5d3f" -user_password $Password
+            New-SNOWUser -user_name "bruce.wayne" -user_password $Password
+            Should -Invoke Invoke-SNOWWebRequest -Exactly 2 -ParameterFilter {
+                $URI -like '*sysparm_input_display_value=true' -and ($Body | ConvertFrom-Json).user_password -eq "P@ssw0rd!"
+            }
+        }
+
+        It "Should reject other types" {
+            { Set-SNOWUser -Sys_ID "02826bf03710200044e0bfc8bcbe5d3f" -user_password 12345 } | Should -Throw
+        }
+    }
+
+    Describe "Set-SNOWPagination" {
+        It "Should change the default pagination amount" {
+            Set-SNOWPagination -Limit 250
+            $Script:SNOWPaginationDefault | Should -Be 250
+            Set-SNOWPagination -Limit 1000
+        }
+
+        It "Should reject values outside of 1-10000" {
+            { Set-SNOWPagination -Limit 0 } | Should -Throw
         }
     }
 

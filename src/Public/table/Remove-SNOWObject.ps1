@@ -5,7 +5,7 @@ function Remove-SNOWObject {
     .DESCRIPTION
         Removes a new servicenow record in the specified table
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Remove-SNOWObject.md
+        https://github.com/insomniacc/PSSnow/wiki/Remove-SNOWObject
     .LINK
         https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest
     .EXAMPLE
@@ -21,21 +21,25 @@ function Remove-SNOWObject {
         [Parameter(Mandatory, ValueFromPipelineByPropertyName)]
         [ValidateScript({ $_ | Confirm-SysID -ValidateScript })]
         [string]
+        #The sys_id of the record to remove
         $Sys_ID,
         [Parameter(Mandatory, ValueFromPipelineByPropertyName)]
         [ValidateNotNullOrEmpty()]
         [alias("sys_class_name")]
         [string]
+        #The table name, e.g incident
         $Table,
         [Parameter()]
         [switch]
-        $RestrictDomain = $false
+        #Includes records from domains the logged in user is not configured to access (sysparm_query_no_domain)
+        $RestrictDomain = $false,
+        [Parameter(DontShow)]
+        [switch]
+        #Returns the request for Invoke-SNOWBatch instead of making the call
+        $AsBatchRequest
     )
 
     Process {
-        if($sys_class_name){
-            $Table = $sys_class_name
-        }
         Invoke-SNOWTableDELETE -table $Table -Parameters $PSBoundParameters
     }
 }

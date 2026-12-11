@@ -37,7 +37,7 @@ Updates the middle_name of the user record bruce.wayne in the sys_user table
 ## PARAMETERS
 
 ### -Table
-{{ Fill Table Description }}
+The table name, e.g incident
 
 ```yaml
 Type: System.String
@@ -52,7 +52,7 @@ Accept wildcard characters: False
 ```
 
 ### -Sys_ID
-{{ Fill Sys_ID Description }}
+The sys_id of the record to update
 
 ```yaml
 Type: System.String
@@ -67,7 +67,8 @@ Accept wildcard characters: False
 ```
 
 ### -Properties
-{{ Fill Properties Description }}
+Field names and values to set.
+Keys must match the field names (not labels)
 
 ```yaml
 Type: System.Collections.Hashtable
@@ -82,7 +83,7 @@ Accept wildcard characters: False
 ```
 
 ### -InputDisplayValue
-{{ Fill InputDisplayValue Description }}
+Sets field values using display values, required when setting encrypted fields (e.g user_password)
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -97,7 +98,7 @@ Accept wildcard characters: False
 ```
 
 ### -PassThru
-{{ Fill PassThru Description }}
+Returns the updated record
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -112,7 +113,7 @@ Accept wildcard characters: False
 ```
 
 ### -AsBatchRequest
-{{ Fill AsBatchRequest Description }}
+Returns the request for Invoke-SNOWBatch instead of making the call
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -158,7 +159,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -184,8 +185,7 @@ PSCustomObject. The full table record (requires -PassThru).
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWObject.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWObject.md)
+[https://github.com/insomniacc/PSSnow/wiki/Set-SNOWObject](https://github.com/insomniacc/PSSnow/wiki/Set-SNOWObject)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

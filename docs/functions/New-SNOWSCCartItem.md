@@ -47,7 +47,7 @@ Accept wildcard characters: False
 ```
 
 ### -Properties
-{{ Fill Properties Description }}
+Catalog item variables (name/value pairs)
 
 ```yaml
 Type: System.Collections.Hashtable
@@ -62,7 +62,7 @@ Accept wildcard characters: False
 ```
 
 ### -Quantity
-{{ Fill Quantity Description }}
+Quantity to order
 
 ```yaml
 Type: System.Int32
@@ -77,7 +77,7 @@ Accept wildcard characters: False
 ```
 
 ### -RequestedFor
-{{ Fill RequestedFor Description }}
+The sys_id of the user the item is requested for
 
 ```yaml
 Type: System.String
@@ -108,7 +108,7 @@ Accept wildcard characters: False
 ```
 
 ### -Checkout
-{{ Fill Checkout Description }}
+Checks out the cart after adding the item
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -123,7 +123,7 @@ Accept wildcard characters: False
 ```
 
 ### -PassThru
-{{ Fill PassThru Description }}
+Returns the cart (or the request with -Checkout)
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -169,7 +169,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -195,8 +195,7 @@ While using this function it is possible to bypass any validation that may be pr
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWSCCartItem.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWSCCartItem.md)
+[https://github.com/insomniacc/PSSnow/wiki/New-SNOWSCCartItem](https://github.com/insomniacc/PSSnow/wiki/New-SNOWSCCartItem)
 
 [https://docs.servicenow.com/csh?topicname=c_ServiceCatalogAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_ServiceCatalogAPI.html&version=latest)
-
 

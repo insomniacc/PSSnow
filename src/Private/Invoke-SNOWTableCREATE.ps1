@@ -13,9 +13,9 @@ function Invoke-SNOWTableCREATE {
     )
     
     BEGIN {
-        $URI = "https://$($script:SNOWAuth.instance).service-now.com/api/now/v2/table/$Table"
+        $URI = "api/now/v2/table/$Table"
         $DefaultParameterList = Import-DefaultParamSet -TemplateFunction "New-SNOWObject" -AsStringArray -IncludeCommon
-        $CreateParameters = $Parameters.GetEnumerator() | Where-Object {$_.Key -notin $DefaultParameterList}
+        $CreateParameters = @($Parameters.GetEnumerator() | Where-Object {$_.Key -notin $DefaultParameterList})
     }
     
     PROCESS {
@@ -25,45 +25,35 @@ function Invoke-SNOWTableCREATE {
         }
 
         #? Create BODY
-        #Combine properties hashtable with any additional parameters
+        #Combine properties hashtable with any additional parameters (a copy is made so the caller's hashtable is not modified)
+        #Named parameters take precedence over the same key in -Properties
+        $Body = @{}
         if($Parameters.Properties){
-            $Body = $Parameters.Properties
-        }else{
-            $Body = @{}
+            $Body += $Parameters.Properties
         }
-
-        if($CreateParameters){
-            if($CreateParameters.GetType().Name -eq "DictionaryEntry"){
-                $Body.Add($CreateParameters.Key,$CreateParameters.Value)
-            }else{
-                Foreach($Property in $CreateParameters.GetEnumerator()){
-                    $Body.Add($Property.Key,$Property.Value)
-                }
-            }
+        foreach($Property in $CreateParameters){
+            $Body[$Property.Key] = $Property.Value
         }
 
         $Body = Format-Hashtable -Hashtable $Body -KeysToLowerCase
         $Body = $Body | ConvertTo-Json -Depth 10 -Compress
 
-        if($Parameters.AsBatchRequest.IsPresent){
+        if($Parameters.AsBatchRequest.IsPresent -or $script:SNOWBatchMode){
             return (ConvertTo-BatchRequest -URI $URI -Method 'POST' -Body $Body)
         }
 
         #? API Call
-        try{
-            if($PSCmdlet.ShouldProcess($URI,'POST')){
-                $Response = Invoke-SNOWWebRequest -UseRestMethod -Method POST -URI $URI -Body $Body -ContentType "Application/Json;charset=utf-8"
-                <#
-                    Unlike the other CRUD private functions, CREATE has an additional PassThru
-                    This is for granularity between the public and private functions as some CREATE actions may require the sys_id in order to perform other tasks, while not necessarily wanting to return output to the user
-                    A good example of this is New-SNOWUser which features adding a photo to the user record (it's a second rest call after creation of the user)
-                #>
-                if($Parameters.PassThru.IsPresent -or $PassThru.IsPresent){
-                    Return $Response.result
-                }
+        #? Failures are written by Invoke-SNOWWebRequest (not caught and re-written, which would duplicate them in -ErrorVariable)
+        if($PSCmdlet.ShouldProcess($URI,'POST')){
+            $Response = Invoke-SNOWWebRequest -UseRestMethod -Method POST -URI $URI -Body $Body -ContentType "application/json;charset=utf-8"
+            <#
+                Unlike the other CRUD private functions, CREATE has an additional PassThru
+                This is for granularity between the public and private functions as some CREATE actions may require the sys_id in order to perform other tasks, while not necessarily wanting to return output to the user
+                A good example of this is New-SNOWUser which features adding a photo to the user record (it's a second rest call after creation of the user)
+            #>
+            if($Response -and ($Parameters.PassThru.IsPresent -or $PassThru.IsPresent)){
+                Return $Response.result
             }
-        }catch{
-            Write-Error "$($_.Exception.Message) [$URI]"
         }
        
     }

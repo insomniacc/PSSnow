@@ -8,7 +8,7 @@ schema: 2.0.0
 # Invoke-SNOWSCCart
 
 ## SYNOPSIS
-Can be used to checkout or empty a cart
+Can be used to checkout, submit or empty a cart
 
 ## SYNTAX
 
@@ -24,8 +24,14 @@ Invoke-SNOWSCCart [-Sys_id <String>] [-Empty] [-ProgressAction <ActionPreference
  [<CommonParameters>]
 ```
 
+### submit
+```
+Invoke-SNOWSCCart [-SubmitOrder] [-PassThru] [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
+```
+
 ## DESCRIPTION
-either processes a cart or clears the contents depending on paramters
+Either processes a cart (checkout / submit order) or clears the contents depending on parameters
 
 ## EXAMPLES
 
@@ -51,10 +57,16 @@ New-SNOWSCCartItem -Sys_ID "e91336da4fff0200086eeed18110c7a3" -Properties @{
 Invoke-SNOWSCCart -Empty
 ```
 
+### EXAMPLE 3
+```powershell
+Invoke-SNOWSCCart -SubmitOrder -PassThru
+Submits the current cart as an order (supports one-step and two-step checkout) and returns the request number
+```
+
 ## PARAMETERS
 
 ### -Sys_id
-{{ Fill Sys_id Description }}
+The cart to empty (defaults to the current user's cart)
 
 ```yaml
 Type: System.String
@@ -69,14 +81,14 @@ Accept wildcard characters: False
 ```
 
 ### -Empty
-{{ Fill Empty Description }}
+Empties and deletes the cart
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
 Parameter Sets: empty
 Aliases:
 
-Required: False
+Required: True
 Position: Named
 Default value: False
 Accept pipeline input: False
@@ -84,14 +96,29 @@ Accept wildcard characters: False
 ```
 
 ### -Checkout
-{{ Fill Checkout Description }}
+Checks out the cart (two-step checkout returns the order status)
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
 Parameter Sets: checkout
 Aliases:
 
-Required: False
+Required: True
+Position: Named
+Default value: False
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -SubmitOrder
+Submits the cart as an order, this is supported regardless of the checkout type configured (one-step or two-step)
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+Parameter Sets: submit
+Aliases:
+
+Required: True
 Position: Named
 Default value: False
 Accept pipeline input: False
@@ -99,11 +126,11 @@ Accept wildcard characters: False
 ```
 
 ### -PassThru
-{{ Fill PassThru Description }}
+Returns the request/cart details
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
-Parameter Sets: checkout
+Parameter Sets: checkout, submit
 Aliases:
 
 Required: False
@@ -145,7 +172,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -172,8 +199,7 @@ If two-step checkout, the method returns the cart order status and all the infor
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Invoke-SNOWSCCart.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Invoke-SNOWSCCart.md)
+[https://github.com/insomniacc/PSSnow/wiki/Invoke-SNOWSCCart](https://github.com/insomniacc/PSSnow/wiki/Invoke-SNOWSCCart)
 
 [https://docs.servicenow.com/csh?topicname=c_ServiceCatalogAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_ServiceCatalogAPI.html&version=latest)
-
 

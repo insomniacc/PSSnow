@@ -20,7 +20,7 @@ Set-SNOWUser [[-active] <Boolean>] [[-building] <String>] [[-city] <String>] [[-
  [[-location] <String>] [[-locked_out] <Boolean>] [[-manager] <String>] [[-middle_name] <String>]
  [[-mobile_phone] <String>] [[-name] <String>] [[-notification] <String>] [[-password_needs_reset] <Boolean>]
  [[-phone] <String>] [[-preferred_language] <String>] [[-state] <String>] [[-street] <String>]
- [[-title] <String>] [[-user_name] <String>] [[-user_password] <String>] [[-vip] <Boolean>]
+ [[-title] <String>] [[-user_name] <String>] [[-user_password] <Object>] [[-vip] <Boolean>]
  [[-web_service_access_only] <Boolean>] [[-zip] <String>] [-ProgressAction <ActionPreference>] [-WhatIf]
  [-Confirm] -Sys_ID <String> [-Properties <Hashtable>] [-InputDisplayValue] [-PassThru] [-AsBatchRequest]
  [<CommonParameters>]
@@ -40,7 +40,7 @@ Updates a specific record in the table sys_user
 ## PARAMETERS
 
 ### -active
-{{ Fill active Description }}
+Value for the 'active' field.
 
 ```yaml
 Type: System.Boolean
@@ -55,7 +55,7 @@ Accept wildcard characters: False
 ```
 
 ### -building
-{{ Fill building Description }}
+Value for the 'building' field.
 
 ```yaml
 Type: System.String
@@ -70,7 +70,7 @@ Accept wildcard characters: False
 ```
 
 ### -city
-{{ Fill city Description }}
+Value for the 'city' field.
 
 ```yaml
 Type: System.String
@@ -85,7 +85,7 @@ Accept wildcard characters: False
 ```
 
 ### -company
-{{ Fill company Description }}
+Value for the 'company' field.
 
 ```yaml
 Type: System.String
@@ -100,7 +100,7 @@ Accept wildcard characters: False
 ```
 
 ### -cost_center
-{{ Fill cost_center Description }}
+Value for the 'cost_center' field.
 
 ```yaml
 Type: System.String
@@ -115,7 +115,7 @@ Accept wildcard characters: False
 ```
 
 ### -country
-{{ Fill country Description }}
+Value for the 'country' field.
 
 ```yaml
 Type: System.String
@@ -130,7 +130,7 @@ Accept wildcard characters: False
 ```
 
 ### -department
-{{ Fill department Description }}
+Value for the 'department' field.
 
 ```yaml
 Type: System.String
@@ -145,7 +145,7 @@ Accept wildcard characters: False
 ```
 
 ### -email
-{{ Fill email Description }}
+Value for the 'email' field.
 
 ```yaml
 Type: System.String
@@ -160,7 +160,7 @@ Accept wildcard characters: False
 ```
 
 ### -employee_number
-{{ Fill employee_number Description }}
+Value for the 'employee_number' field.
 
 ```yaml
 Type: System.String
@@ -175,7 +175,7 @@ Accept wildcard characters: False
 ```
 
 ### -enable_multifactor_authn
-{{ Fill enable_multifactor_authn Description }}
+Value for the 'enable_multifactor_authn' field.
 
 ```yaml
 Type: System.Boolean
@@ -190,7 +190,7 @@ Accept wildcard characters: False
 ```
 
 ### -first_name
-{{ Fill first_name Description }}
+Value for the 'first_name' field.
 
 ```yaml
 Type: System.String
@@ -205,7 +205,7 @@ Accept wildcard characters: False
 ```
 
 ### -gender
-{{ Fill gender Description }}
+Value for the 'gender' field.
 
 ```yaml
 Type: System.String
@@ -220,7 +220,7 @@ Accept wildcard characters: False
 ```
 
 ### -home_phone
-{{ Fill home_phone Description }}
+Value for the 'home_phone' field.
 
 ```yaml
 Type: System.String
@@ -235,7 +235,7 @@ Accept wildcard characters: False
 ```
 
 ### -introduction
-{{ Fill introduction Description }}
+Value for the 'introduction' field.
 
 ```yaml
 Type: System.String
@@ -250,7 +250,7 @@ Accept wildcard characters: False
 ```
 
 ### -last_name
-{{ Fill last_name Description }}
+Value for the 'last_name' field.
 
 ```yaml
 Type: System.String
@@ -265,7 +265,7 @@ Accept wildcard characters: False
 ```
 
 ### -location
-{{ Fill location Description }}
+Value for the 'location' field.
 
 ```yaml
 Type: System.String
@@ -280,7 +280,7 @@ Accept wildcard characters: False
 ```
 
 ### -locked_out
-{{ Fill locked_out Description }}
+Value for the 'locked_out' field.
 
 ```yaml
 Type: System.Boolean
@@ -295,7 +295,7 @@ Accept wildcard characters: False
 ```
 
 ### -manager
-{{ Fill manager Description }}
+Value for the 'manager' field.
 
 ```yaml
 Type: System.String
@@ -310,7 +310,7 @@ Accept wildcard characters: False
 ```
 
 ### -middle_name
-{{ Fill middle_name Description }}
+Value for the 'middle_name' field.
 
 ```yaml
 Type: System.String
@@ -325,7 +325,7 @@ Accept wildcard characters: False
 ```
 
 ### -mobile_phone
-{{ Fill mobile_phone Description }}
+Value for the 'mobile_phone' field.
 
 ```yaml
 Type: System.String
@@ -340,7 +340,7 @@ Accept wildcard characters: False
 ```
 
 ### -name
-{{ Fill name Description }}
+Value for the 'name' field.
 
 ```yaml
 Type: System.String
@@ -355,7 +355,7 @@ Accept wildcard characters: False
 ```
 
 ### -notification
-{{ Fill notification Description }}
+Value for the 'notification' field.
 
 ```yaml
 Type: System.String
@@ -370,7 +370,7 @@ Accept wildcard characters: False
 ```
 
 ### -password_needs_reset
-{{ Fill password_needs_reset Description }}
+Value for the 'password_needs_reset' field.
 
 ```yaml
 Type: System.Boolean
@@ -385,7 +385,7 @@ Accept wildcard characters: False
 ```
 
 ### -phone
-{{ Fill phone Description }}
+Value for the 'phone' field.
 
 ```yaml
 Type: System.String
@@ -400,7 +400,7 @@ Accept wildcard characters: False
 ```
 
 ### -preferred_language
-{{ Fill preferred_language Description }}
+Value for the 'preferred_language' field.
 
 ```yaml
 Type: System.String
@@ -415,7 +415,7 @@ Accept wildcard characters: False
 ```
 
 ### -state
-{{ Fill state Description }}
+Value for the 'state' field.
 
 ```yaml
 Type: System.String
@@ -430,7 +430,7 @@ Accept wildcard characters: False
 ```
 
 ### -street
-{{ Fill street Description }}
+Value for the 'street' field.
 
 ```yaml
 Type: System.String
@@ -445,7 +445,7 @@ Accept wildcard characters: False
 ```
 
 ### -title
-{{ Fill title Description }}
+Value for the 'title' field.
 
 ```yaml
 Type: System.String
@@ -460,7 +460,7 @@ Accept wildcard characters: False
 ```
 
 ### -user_name
-{{ Fill user_name Description }}
+Value for the 'user_name' field.
 
 ```yaml
 Type: System.String
@@ -475,10 +475,10 @@ Accept wildcard characters: False
 ```
 
 ### -user_password
-{{ Fill user_password Description }}
+The password as a SecureString (recommended) or a string
 
 ```yaml
-Type: System.String
+Type: System.Object
 Parameter Sets: (All)
 Aliases: password
 
@@ -490,7 +490,7 @@ Accept wildcard characters: False
 ```
 
 ### -vip
-{{ Fill vip Description }}
+Value for the 'vip' field.
 
 ```yaml
 Type: System.Boolean
@@ -505,7 +505,7 @@ Accept wildcard characters: False
 ```
 
 ### -web_service_access_only
-{{ Fill web_service_access_only Description }}
+Value for the 'web_service_access_only' field.
 
 ```yaml
 Type: System.Boolean
@@ -520,7 +520,7 @@ Accept wildcard characters: False
 ```
 
 ### -zip
-{{ Fill zip Description }}
+Value for the 'zip' field.
 
 ```yaml
 Type: System.String
@@ -566,7 +566,7 @@ Accept wildcard characters: False
 ```
 
 ### -AsBatchRequest
-{{ Fill AsBatchRequest Description }}
+Returns the request for Invoke-SNOWBatch instead of making the call
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -581,7 +581,7 @@ Accept wildcard characters: False
 ```
 
 ### -InputDisplayValue
-{{ Fill InputDisplayValue Description }}
+Sets field values using display values, required when setting encrypted fields (e.g user_password)
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -596,7 +596,7 @@ Accept wildcard characters: False
 ```
 
 ### -PassThru
-{{ Fill PassThru Description }}
+Returns the updated record
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -611,7 +611,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -626,7 +626,7 @@ Accept wildcard characters: False
 ```
 
 ### -Properties
-{{ Fill Properties Description }}
+Field names and values to set. Keys must match the field names (not labels)
 
 ```yaml
 Type: System.Collections.Hashtable
@@ -641,7 +641,7 @@ Accept wildcard characters: False
 ```
 
 ### -Sys_ID
-{{ Fill Sys_ID Description }}
+The sys_id of the record to update
 
 ```yaml
 Type: System.String
@@ -668,8 +668,7 @@ Uses Set-SNOWObject as a template function.
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWUser.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWUser.md)
+[https://github.com/insomniacc/PSSnow/wiki/Set-SNOWUser](https://github.com/insomniacc/PSSnow/wiki/Set-SNOWUser)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

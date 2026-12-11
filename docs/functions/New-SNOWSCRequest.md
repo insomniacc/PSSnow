@@ -43,7 +43,7 @@ Creates a single record in sc_request and returns the new record with SysID
 ## PARAMETERS
 
 ### -delivery_address
-{{ Fill delivery_address Description }}
+Value for the 'delivery_address' field.
 
 ```yaml
 Type: System.String
@@ -58,7 +58,7 @@ Accept wildcard characters: False
 ```
 
 ### -requested_date
-{{ Fill requested_date Description }}
+Value for the 'requested_date' field.
 
 ```yaml
 Type: System.String
@@ -73,7 +73,7 @@ Accept wildcard characters: False
 ```
 
 ### -requested_for
-{{ Fill requested_for Description }}
+Value for the 'requested_for' field.
 
 ```yaml
 Type: System.String
@@ -88,7 +88,7 @@ Accept wildcard characters: False
 ```
 
 ### -request_state
-{{ Fill request_state Description }}
+Value for the 'request_state' field.
 
 ```yaml
 Type: System.String
@@ -103,7 +103,7 @@ Accept wildcard characters: False
 ```
 
 ### -special_instructions
-{{ Fill special_instructions Description }}
+Value for the 'special_instructions' field.
 
 ```yaml
 Type: System.String
@@ -118,7 +118,7 @@ Accept wildcard characters: False
 ```
 
 ### -stage
-{{ Fill stage Description }}
+Value for the 'stage' field.
 
 ```yaml
 Type: System.String
@@ -133,7 +133,7 @@ Accept wildcard characters: False
 ```
 
 ### -active
-{{ Fill active Description }}
+Value for the 'active' field.
 
 ```yaml
 Type: System.Boolean
@@ -148,7 +148,7 @@ Accept wildcard characters: False
 ```
 
 ### -activity_due
-{{ Fill activity_due Description }}
+Value for the 'activity_due' field.
 
 ```yaml
 Type: System.String
@@ -163,7 +163,7 @@ Accept wildcard characters: False
 ```
 
 ### -additional_assignee_list
-{{ Fill additional_assignee_list Description }}
+Value for the 'additional_assignee_list' field.
 
 ```yaml
 Type: System.String
@@ -178,7 +178,7 @@ Accept wildcard characters: False
 ```
 
 ### -approval
-{{ Fill approval Description }}
+Value for the 'approval' field.
 
 ```yaml
 Type: System.String
@@ -193,7 +193,7 @@ Accept wildcard characters: False
 ```
 
 ### -approval_set
-{{ Fill approval_set Description }}
+Value for the 'approval_set' field.
 
 ```yaml
 Type: System.String
@@ -208,7 +208,7 @@ Accept wildcard characters: False
 ```
 
 ### -assigned_to
-{{ Fill assigned_to Description }}
+Value for the 'assigned_to' field.
 
 ```yaml
 Type: System.String
@@ -223,7 +223,7 @@ Accept wildcard characters: False
 ```
 
 ### -assignment_group
-{{ Fill assignment_group Description }}
+Value for the 'assignment_group' field.
 
 ```yaml
 Type: System.String
@@ -238,7 +238,7 @@ Accept wildcard characters: False
 ```
 
 ### -business_service
-{{ Fill business_service Description }}
+Value for the 'business_service' field.
 
 ```yaml
 Type: System.String
@@ -253,7 +253,7 @@ Accept wildcard characters: False
 ```
 
 ### -cmdb_ci
-{{ Fill cmdb_ci Description }}
+Value for the 'cmdb_ci' field.
 
 ```yaml
 Type: System.String
@@ -268,7 +268,7 @@ Accept wildcard characters: False
 ```
 
 ### -comments
-{{ Fill comments Description }}
+Value for the 'comments' field.
 
 ```yaml
 Type: System.String
@@ -283,7 +283,7 @@ Accept wildcard characters: False
 ```
 
 ### -comments_and_work_notes
-{{ Fill comments_and_work_notes Description }}
+Value for the 'comments_and_work_notes' field.
 
 ```yaml
 Type: System.String
@@ -298,7 +298,7 @@ Accept wildcard characters: False
 ```
 
 ### -company
-{{ Fill company Description }}
+Value for the 'company' field.
 
 ```yaml
 Type: System.String
@@ -313,7 +313,7 @@ Accept wildcard characters: False
 ```
 
 ### -delivery_plan
-{{ Fill delivery_plan Description }}
+Value for the 'delivery_plan' field.
 
 ```yaml
 Type: System.String
@@ -328,7 +328,7 @@ Accept wildcard characters: False
 ```
 
 ### -delivery_task
-{{ Fill delivery_task Description }}
+Value for the 'delivery_task' field.
 
 ```yaml
 Type: System.String
@@ -343,7 +343,7 @@ Accept wildcard characters: False
 ```
 
 ### -description
-{{ Fill description Description }}
+Value for the 'description' field.
 
 ```yaml
 Type: System.String
@@ -358,7 +358,7 @@ Accept wildcard characters: False
 ```
 
 ### -due_date
-{{ Fill due_date Description }}
+Value for the 'due_date' field.
 
 ```yaml
 Type: System.String
@@ -373,7 +373,7 @@ Accept wildcard characters: False
 ```
 
 ### -expected_start
-{{ Fill expected_start Description }}
+Value for the 'expected_start' field.
 
 ```yaml
 Type: System.String
@@ -388,7 +388,7 @@ Accept wildcard characters: False
 ```
 
 ### -follow_up
-{{ Fill follow_up Description }}
+Value for the 'follow_up' field.
 
 ```yaml
 Type: System.String
@@ -403,7 +403,7 @@ Accept wildcard characters: False
 ```
 
 ### -group_list
-{{ Fill group_list Description }}
+Value for the 'group_list' field.
 
 ```yaml
 Type: System.String
@@ -418,7 +418,7 @@ Accept wildcard characters: False
 ```
 
 ### -impact
-{{ Fill impact Description }}
+Value for the 'impact' field.
 
 ```yaml
 Type: System.String
@@ -433,7 +433,7 @@ Accept wildcard characters: False
 ```
 
 ### -made_sla
-{{ Fill made_sla Description }}
+Value for the 'made_sla' field.
 
 ```yaml
 Type: System.Boolean
@@ -448,7 +448,7 @@ Accept wildcard characters: False
 ```
 
 ### -opened_at
-{{ Fill opened_at Description }}
+Value for the 'opened_at' field.
 
 ```yaml
 Type: System.String
@@ -463,7 +463,7 @@ Accept wildcard characters: False
 ```
 
 ### -opened_by
-{{ Fill opened_by Description }}
+Value for the 'opened_by' field.
 
 ```yaml
 Type: System.String
@@ -478,7 +478,7 @@ Accept wildcard characters: False
 ```
 
 ### -parent
-{{ Fill parent Description }}
+Value for the 'parent' field.
 
 ```yaml
 Type: System.String
@@ -493,7 +493,7 @@ Accept wildcard characters: False
 ```
 
 ### -priority
-{{ Fill priority Description }}
+Value for the 'priority' field.
 
 ```yaml
 Type: System.String
@@ -508,7 +508,7 @@ Accept wildcard characters: False
 ```
 
 ### -service_offering
-{{ Fill service_offering Description }}
+Value for the 'service_offering' field.
 
 ```yaml
 Type: System.String
@@ -523,7 +523,7 @@ Accept wildcard characters: False
 ```
 
 ### -short_description
-{{ Fill short_description Description }}
+Value for the 'short_description' field.
 
 ```yaml
 Type: System.String
@@ -538,7 +538,7 @@ Accept wildcard characters: False
 ```
 
 ### -sla_due
-{{ Fill sla_due Description }}
+Value for the 'sla_due' field.
 
 ```yaml
 Type: System.String
@@ -553,7 +553,7 @@ Accept wildcard characters: False
 ```
 
 ### -state
-{{ Fill state Description }}
+Value for the 'state' field.
 
 ```yaml
 Type: System.String
@@ -568,7 +568,7 @@ Accept wildcard characters: False
 ```
 
 ### -urgency
-{{ Fill urgency Description }}
+Value for the 'urgency' field.
 
 ```yaml
 Type: System.String
@@ -583,7 +583,7 @@ Accept wildcard characters: False
 ```
 
 ### -user_input
-{{ Fill user_input Description }}
+Value for the 'user_input' field.
 
 ```yaml
 Type: System.String
@@ -598,7 +598,7 @@ Accept wildcard characters: False
 ```
 
 ### -watch_list
-{{ Fill watch_list Description }}
+Value for the 'watch_list' field.
 
 ```yaml
 Type: System.String
@@ -613,7 +613,7 @@ Accept wildcard characters: False
 ```
 
 ### -work_end
-{{ Fill work_end Description }}
+Value for the 'work_end' field.
 
 ```yaml
 Type: System.String
@@ -628,7 +628,7 @@ Accept wildcard characters: False
 ```
 
 ### -work_notes
-{{ Fill work_notes Description }}
+Value for the 'work_notes' field.
 
 ```yaml
 Type: System.String
@@ -643,7 +643,7 @@ Accept wildcard characters: False
 ```
 
 ### -work_notes_list
-{{ Fill work_notes_list Description }}
+Value for the 'work_notes_list' field.
 
 ```yaml
 Type: System.String
@@ -658,7 +658,7 @@ Accept wildcard characters: False
 ```
 
 ### -work_start
-{{ Fill work_start Description }}
+Value for the 'work_start' field.
 
 ```yaml
 Type: System.String
@@ -704,7 +704,7 @@ Accept wildcard characters: False
 ```
 
 ### -AsBatchRequest
-{{ Fill AsBatchRequest Description }}
+Returns the request for Invoke-SNOWBatch instead of making the call
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -719,7 +719,7 @@ Accept wildcard characters: False
 ```
 
 ### -InputDisplayValue
-{{ Fill InputDisplayValue Description }}
+This flag is required when setting encrypted fields (e.g user_password)
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -734,7 +734,7 @@ Accept wildcard characters: False
 ```
 
 ### -PassThru
-{{ Fill PassThru Description }}
+Returns the created record
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -749,7 +749,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -764,7 +764,7 @@ Accept wildcard characters: False
 ```
 
 ### -Properties
-{{ Fill Properties Description }}
+Keys must exactly match the names in the snow table. Not the display values in the web front end. Case sensitive.
 
 ```yaml
 Type: System.Collections.Hashtable
@@ -791,8 +791,7 @@ Uses New-SNOWObject as a template function.
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWSCRequest.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWSCRequest.md)
+[https://github.com/insomniacc/PSSnow/wiki/New-SNOWSCRequest](https://github.com/insomniacc/PSSnow/wiki/New-SNOWSCRequest)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

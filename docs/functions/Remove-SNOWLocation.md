@@ -14,7 +14,7 @@ Removes a cmn_location record in SNOW
 
 ```
 Remove-SNOWLocation [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm] -Sys_ID <String>
- [-RestrictDomain] [<CommonParameters>]
+ [-RestrictDomain] [-AsBatchRequest] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -61,8 +61,23 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
+### -AsBatchRequest
+Returns the request for Invoke-SNOWBatch instead of making the call
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -77,7 +92,7 @@ Accept wildcard characters: False
 ```
 
 ### -RestrictDomain
-{{ Fill RestrictDomain Description }}
+Includes records from domains the logged in user is not configured to access (sysparm_query_no_domain)
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -92,7 +107,7 @@ Accept wildcard characters: False
 ```
 
 ### -Sys_ID
-{{ Fill Sys_ID Description }}
+The sys_id of the record to remove
 
 ```yaml
 Type: System.String
@@ -119,8 +134,7 @@ Uses Remove-SNOWObject as a template function.
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Remove-SNOWLocation.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Remove-SNOWLocation.md)
+[https://github.com/insomniacc/PSSnow/wiki/Remove-SNOWLocation](https://github.com/insomniacc/PSSnow/wiki/Remove-SNOWLocation)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

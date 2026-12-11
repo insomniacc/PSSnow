@@ -41,7 +41,7 @@ Returns a single record from change_request
 ## PARAMETERS
 
 ### -number
-{{ Fill number Description }}
+Returns records where the 'number' field matches this value.
 
 ```yaml
 Type: System.String
@@ -56,7 +56,7 @@ Accept wildcard characters: False
 ```
 
 ### -requested_by
-{{ Fill requested_by Description }}
+Returns records where the 'requested_by' field matches this value.
 
 ```yaml
 Type: System.String
@@ -71,7 +71,7 @@ Accept wildcard characters: False
 ```
 
 ### -category
-{{ Fill category Description }}
+Returns records where the 'category' field matches this value.
 
 ```yaml
 Type: System.String
@@ -86,7 +86,7 @@ Accept wildcard characters: False
 ```
 
 ### -business_service
-{{ Fill business_service Description }}
+Returns records where the 'business_service' field matches this value.
 
 ```yaml
 Type: System.String
@@ -101,7 +101,7 @@ Accept wildcard characters: False
 ```
 
 ### -service_offering
-{{ Fill service_offering Description }}
+Returns records where the 'service_offering' field matches this value.
 
 ```yaml
 Type: System.String
@@ -116,7 +116,7 @@ Accept wildcard characters: False
 ```
 
 ### -cmdb_ci
-{{ Fill cmdb_ci Description }}
+Returns records where the 'cmdb_ci' field matches this value.
 
 ```yaml
 Type: System.String
@@ -131,7 +131,7 @@ Accept wildcard characters: False
 ```
 
 ### -priority
-{{ Fill priority Description }}
+Returns records where the 'priority' field matches this value.
 
 ```yaml
 Type: System.String
@@ -146,7 +146,7 @@ Accept wildcard characters: False
 ```
 
 ### -risk
-{{ Fill risk Description }}
+Returns records where the 'risk' field matches this value.
 
 ```yaml
 Type: System.String
@@ -161,7 +161,7 @@ Accept wildcard characters: False
 ```
 
 ### -impact
-{{ Fill impact Description }}
+Returns records where the 'impact' field matches this value.
 
 ```yaml
 Type: System.String
@@ -176,7 +176,7 @@ Accept wildcard characters: False
 ```
 
 ### -chg_model
-{{ Fill chg_model Description }}
+Returns records where the 'chg_model' field matches this value.
 
 ```yaml
 Type: System.String
@@ -191,7 +191,7 @@ Accept wildcard characters: False
 ```
 
 ### -type
-{{ Fill type Description }}
+Returns records where the 'type' field matches this value.
 
 ```yaml
 Type: System.String
@@ -206,7 +206,7 @@ Accept wildcard characters: False
 ```
 
 ### -state
-{{ Fill state Description }}
+Returns records where the 'state' field matches this value.
 
 ```yaml
 Type: System.String
@@ -221,7 +221,7 @@ Accept wildcard characters: False
 ```
 
 ### -on_hold
-{{ Fill on_hold Description }}
+Returns records where the 'on_hold' field matches this value.
 
 ```yaml
 Type: System.Boolean
@@ -236,7 +236,7 @@ Accept wildcard characters: False
 ```
 
 ### -conflict_status
-{{ Fill conflict_status Description }}
+Returns records where the 'conflict_status' field matches this value.
 
 ```yaml
 Type: System.String
@@ -251,7 +251,7 @@ Accept wildcard characters: False
 ```
 
 ### -assignment_group
-{{ Fill assignment_group Description }}
+Returns records where the 'assignment_group' field matches this value.
 
 ```yaml
 Type: System.String
@@ -266,7 +266,7 @@ Accept wildcard characters: False
 ```
 
 ### -assigned_to
-{{ Fill assigned_to Description }}
+Returns records where the 'assigned_to' field matches this value.
 
 ```yaml
 Type: System.String
@@ -281,7 +281,7 @@ Accept wildcard characters: False
 ```
 
 ### -short_description
-{{ Fill short_description Description }}
+Returns records where the 'short_description' field matches this value.
 
 ```yaml
 Type: System.String
@@ -296,7 +296,7 @@ Accept wildcard characters: False
 ```
 
 ### -cab_required
-{{ Fill cab_required Description }}
+Returns records where the 'cab_required' field matches this value.
 
 ```yaml
 Type: System.Boolean
@@ -311,7 +311,7 @@ Accept wildcard characters: False
 ```
 
 ### -cab_delegate
-{{ Fill cab_delegate Description }}
+Returns records where the 'cab_delegate' field matches this value.
 
 ```yaml
 Type: System.String
@@ -326,7 +326,7 @@ Accept wildcard characters: False
 ```
 
 ### -cab_recommendation
-{{ Fill cab_recommendation Description }}
+Returns records where the 'cab_recommendation' field matches this value.
 
 ```yaml
 Type: System.String
@@ -341,7 +341,7 @@ Accept wildcard characters: False
 ```
 
 ### -close_code
-{{ Fill close_code Description }}
+Returns records where the 'close_code' field matches this value.
 
 ```yaml
 Type: System.String
@@ -356,7 +356,7 @@ Accept wildcard characters: False
 ```
 
 ### -on_hold_task
-{{ Fill on_hold_task Description }}
+Returns records where the 'on_hold_task' field matches this value.
 
 ```yaml
 Type: System.String
@@ -371,7 +371,7 @@ Accept wildcard characters: False
 ```
 
 ### -production_system
-{{ Fill production_system Description }}
+Returns records where the 'production_system' field matches this value.
 
 ```yaml
 Type: System.Boolean
@@ -386,7 +386,7 @@ Accept wildcard characters: False
 ```
 
 ### -opened_by
-{{ Fill opened_by Description }}
+Returns records where the 'opened_by' field matches this value.
 
 ```yaml
 Type: System.String
@@ -401,7 +401,7 @@ Accept wildcard characters: False
 ```
 
 ### -closed_by
-{{ Fill closed_by Description }}
+Returns records where the 'closed_by' field matches this value.
 
 ```yaml
 Type: System.String
@@ -416,7 +416,7 @@ Accept wildcard characters: False
 ```
 
 ### -active
-{{ Fill active Description }}
+Returns records where the 'active' field matches this value.
 
 ```yaml
 Type: System.Boolean
@@ -431,7 +431,7 @@ Accept wildcard characters: False
 ```
 
 ### -approval
-{{ Fill approval Description }}
+Returns records where the 'approval' field matches this value.
 
 ```yaml
 Type: System.String
@@ -446,7 +446,7 @@ Accept wildcard characters: False
 ```
 
 ### -parent
-{{ Fill parent Description }}
+Returns records where the 'parent' field matches this value.
 
 ```yaml
 Type: System.String
@@ -461,7 +461,7 @@ Accept wildcard characters: False
 ```
 
 ### -phase
-{{ Fill phase Description }}
+Returns records where the 'phase' field matches this value.
 
 ```yaml
 Type: System.String
@@ -476,7 +476,7 @@ Accept wildcard characters: False
 ```
 
 ### -phase_state
-{{ Fill phase_state Description }}
+Returns records where the 'phase_state' field matches this value.
 
 ```yaml
 Type: System.String
@@ -491,7 +491,7 @@ Accept wildcard characters: False
 ```
 
 ### -unauthorized
-{{ Fill unauthorized Description }}
+Returns records where the 'unauthorized' field matches this value.
 
 ```yaml
 Type: System.Boolean
@@ -506,7 +506,7 @@ Accept wildcard characters: False
 ```
 
 ### -company
-{{ Fill company Description }}
+Returns records where the 'company' field matches this value.
 
 ```yaml
 Type: System.String
@@ -521,7 +521,7 @@ Accept wildcard characters: False
 ```
 
 ### -escalation
-{{ Fill escalation Description }}
+Returns records where the 'escalation' field matches this value.
 
 ```yaml
 Type: System.String
@@ -536,7 +536,7 @@ Accept wildcard characters: False
 ```
 
 ### -location
-{{ Fill location Description }}
+Returns records where the 'location' field matches this value.
 
 ```yaml
 Type: System.String
@@ -551,7 +551,7 @@ Accept wildcard characters: False
 ```
 
 ### -made_sla
-{{ Fill made_sla Description }}
+Returns records where the 'made_sla' field matches this value.
 
 ```yaml
 Type: System.Boolean
@@ -566,7 +566,7 @@ Accept wildcard characters: False
 ```
 
 ### -DisplayValue
-{{ Fill DisplayValue Description }}
+The query returns either the display value, the actual value in the database, or both.
 
 ```yaml
 Type: System.String
@@ -581,7 +581,7 @@ Accept wildcard characters: False
 ```
 
 ### -ExcludeReferenceLinks
-{{ Fill ExcludeReferenceLinks Description }}
+Removes http links from reference fields
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -596,7 +596,7 @@ Accept wildcard characters: False
 ```
 
 ### -Fields
-{{ Fill Fields Description }}
+Which fields should be returned
 
 ```yaml
 Type: System.Array
@@ -611,7 +611,7 @@ Accept wildcard characters: False
 ```
 
 ### -Limit
-{{ Fill Limit Description }}
+Maximum number of records to return
 
 ```yaml
 Type: System.Int32
@@ -626,7 +626,7 @@ Accept wildcard characters: False
 ```
 
 ### -Offset
-{{ Fill Offset Description }}
+Number of records to skip, disables automatic pagination
 
 ```yaml
 Type: System.Int32
@@ -641,7 +641,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -656,7 +656,7 @@ Accept wildcard characters: False
 ```
 
 ### -Query
-{{ Fill Query Description }}
+Can be copied directly from the snow web gui
 
 ```yaml
 Type: System.String
@@ -671,7 +671,7 @@ Accept wildcard characters: False
 ```
 
 ### -RestrictDomain
-{{ Fill RestrictDomain Description }}
+Includes records from domains the logged in user is not configured to access (sysparm_query_no_domain). Only available to system administrators or the query_no_domain_table_api role.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -686,7 +686,7 @@ Accept wildcard characters: False
 ```
 
 ### -Sys_ID
-{{ Fill Sys_ID Description }}
+The sys_id of a record to return directly
 
 ```yaml
 Type: System.String
@@ -701,7 +701,7 @@ Accept wildcard characters: False
 ```
 
 ### -SysParmView
-{{ Fill SysParmView Description }}
+UI view for which to render the data. Determines the fields returned in the response.
 
 ```yaml
 Type: System.String
@@ -728,8 +728,7 @@ Uses Get-SNOWObject as a template function.
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWChangeRequest.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWChangeRequest.md)
+[https://github.com/insomniacc/PSSnow/wiki/Get-SNOWChangeRequest](https://github.com/insomniacc/PSSnow/wiki/Get-SNOWChangeRequest)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

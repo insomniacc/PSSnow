@@ -9,7 +9,7 @@ function New-SNOWUserGroup {
     .OUTPUTS
         PSCustomObject. The full table record/s (-PassThru only).
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWUserGroup.md
+        https://github.com/insomniacc/PSSnow/wiki/New-SNOWUserGroup
     .LINK
         https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest
     .EXAMPLE

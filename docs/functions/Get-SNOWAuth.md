@@ -36,8 +36,7 @@ Get-SNOWAuth
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWAuth.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWAuth.md)
+[https://github.com/insomniacc/PSSnow/wiki/Get-SNOWAuth](https://github.com/insomniacc/PSSnow/wiki/Get-SNOWAuth)
 
 [https://docs.servicenow.com/csh?topicname=c_RESTAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_RESTAPI.html&version=latest)
-
 

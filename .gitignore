@@ -1,2 +1,5 @@
 .vscode
 .VSCodeCounter
+TestResults.xml
+devtest.ps1
+wiki/

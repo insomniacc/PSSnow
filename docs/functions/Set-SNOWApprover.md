@@ -33,7 +33,7 @@ Updates a specific record in the table sysapproval_approver
 ## PARAMETERS
 
 ### -approver
-{{ Fill approver Description }}
+Value for the 'approver' field.
 
 ```yaml
 Type: System.String
@@ -48,7 +48,7 @@ Accept wildcard characters: False
 ```
 
 ### -comments
-{{ Fill comments Description }}
+Value for the 'comments' field.
 
 ```yaml
 Type: System.String
@@ -63,7 +63,7 @@ Accept wildcard characters: False
 ```
 
 ### -document_id
-{{ Fill document_id Description }}
+Value for the 'document_id' field.
 
 ```yaml
 Type: System.String
@@ -78,7 +78,7 @@ Accept wildcard characters: False
 ```
 
 ### -due_date
-{{ Fill due_date Description }}
+Value for the 'due_date' field.
 
 ```yaml
 Type: System.String
@@ -93,7 +93,7 @@ Accept wildcard characters: False
 ```
 
 ### -expected_start
-{{ Fill expected_start Description }}
+Value for the 'expected_start' field.
 
 ```yaml
 Type: System.String
@@ -108,7 +108,7 @@ Accept wildcard characters: False
 ```
 
 ### -group
-{{ Fill group Description }}
+Value for the 'group' field.
 
 ```yaml
 Type: System.String
@@ -123,7 +123,7 @@ Accept wildcard characters: False
 ```
 
 ### -source_table
-{{ Fill source_table Description }}
+Value for the 'source_table' field.
 
 ```yaml
 Type: System.String
@@ -138,7 +138,7 @@ Accept wildcard characters: False
 ```
 
 ### -state
-{{ Fill state Description }}
+Value for the 'state' field.
 
 ```yaml
 Type: System.String
@@ -153,7 +153,7 @@ Accept wildcard characters: False
 ```
 
 ### -sysapproval
-{{ Fill sysapproval Description }}
+Value for the 'sysapproval' field.
 
 ```yaml
 Type: System.String
@@ -199,7 +199,7 @@ Accept wildcard characters: False
 ```
 
 ### -AsBatchRequest
-{{ Fill AsBatchRequest Description }}
+Returns the request for Invoke-SNOWBatch instead of making the call
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -214,7 +214,7 @@ Accept wildcard characters: False
 ```
 
 ### -InputDisplayValue
-{{ Fill InputDisplayValue Description }}
+Sets field values using display values, required when setting encrypted fields (e.g user_password)
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -229,7 +229,7 @@ Accept wildcard characters: False
 ```
 
 ### -PassThru
-{{ Fill PassThru Description }}
+Returns the updated record
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -244,7 +244,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -259,7 +259,7 @@ Accept wildcard characters: False
 ```
 
 ### -Properties
-{{ Fill Properties Description }}
+Field names and values to set. Keys must match the field names (not labels)
 
 ```yaml
 Type: System.Collections.Hashtable
@@ -274,7 +274,7 @@ Accept wildcard characters: False
 ```
 
 ### -Sys_ID
-{{ Fill Sys_ID Description }}
+The sys_id of the record to update
 
 ```yaml
 Type: System.String
@@ -301,8 +301,7 @@ Uses Set-SNOWObject as a template function.
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWApprover.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWApprover.md)
+[https://github.com/insomniacc/PSSnow/wiki/Set-SNOWApprover](https://github.com/insomniacc/PSSnow/wiki/Set-SNOWApprover)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

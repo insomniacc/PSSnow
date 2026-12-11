@@ -34,7 +34,7 @@ Creates a single record in sys_user_group and returns the new record with SysID
 ## PARAMETERS
 
 ### -active
-{{ Fill active Description }}
+Value for the 'active' field.
 
 ```yaml
 Type: System.Boolean
@@ -49,7 +49,7 @@ Accept wildcard characters: False
 ```
 
 ### -cost_center
-{{ Fill cost_center Description }}
+Value for the 'cost_center' field.
 
 ```yaml
 Type: System.String
@@ -64,7 +64,7 @@ Accept wildcard characters: False
 ```
 
 ### -default_assignee
-{{ Fill default_assignee Description }}
+Value for the 'default_assignee' field.
 
 ```yaml
 Type: System.String
@@ -79,7 +79,7 @@ Accept wildcard characters: False
 ```
 
 ### -description
-{{ Fill description Description }}
+Value for the 'description' field.
 
 ```yaml
 Type: System.String
@@ -94,7 +94,7 @@ Accept wildcard characters: False
 ```
 
 ### -email
-{{ Fill email Description }}
+Value for the 'email' field.
 
 ```yaml
 Type: System.String
@@ -109,7 +109,7 @@ Accept wildcard characters: False
 ```
 
 ### -exclude_manager
-{{ Fill exclude_manager Description }}
+Value for the 'exclude_manager' field.
 
 ```yaml
 Type: System.Boolean
@@ -124,7 +124,7 @@ Accept wildcard characters: False
 ```
 
 ### -include_members
-{{ Fill include_members Description }}
+Value for the 'include_members' field.
 
 ```yaml
 Type: System.Boolean
@@ -139,7 +139,7 @@ Accept wildcard characters: False
 ```
 
 ### -manager
-{{ Fill manager Description }}
+Value for the 'manager' field.
 
 ```yaml
 Type: System.String
@@ -154,7 +154,7 @@ Accept wildcard characters: False
 ```
 
 ### -name
-{{ Fill name Description }}
+Value for the 'name' field.
 
 ```yaml
 Type: System.String
@@ -169,7 +169,7 @@ Accept wildcard characters: False
 ```
 
 ### -parent
-{{ Fill parent Description }}
+Value for the 'parent' field.
 
 ```yaml
 Type: System.String
@@ -184,7 +184,7 @@ Accept wildcard characters: False
 ```
 
 ### -roles
-{{ Fill roles Description }}
+Value for the 'roles' field.
 
 ```yaml
 Type: System.String
@@ -199,7 +199,7 @@ Accept wildcard characters: False
 ```
 
 ### -source
-{{ Fill source Description }}
+Value for the 'source' field.
 
 ```yaml
 Type: System.String
@@ -214,7 +214,7 @@ Accept wildcard characters: False
 ```
 
 ### -type
-{{ Fill type Description }}
+Value for the 'type' field.
 
 ```yaml
 Type: System.String
@@ -260,7 +260,7 @@ Accept wildcard characters: False
 ```
 
 ### -AsBatchRequest
-{{ Fill AsBatchRequest Description }}
+Returns the request for Invoke-SNOWBatch instead of making the call
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -275,7 +275,7 @@ Accept wildcard characters: False
 ```
 
 ### -InputDisplayValue
-{{ Fill InputDisplayValue Description }}
+This flag is required when setting encrypted fields (e.g user_password)
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -290,7 +290,7 @@ Accept wildcard characters: False
 ```
 
 ### -PassThru
-{{ Fill PassThru Description }}
+Returns the created record
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -305,7 +305,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -320,7 +320,7 @@ Accept wildcard characters: False
 ```
 
 ### -Properties
-{{ Fill Properties Description }}
+Keys must exactly match the names in the snow table. Not the display values in the web front end. Case sensitive.
 
 ```yaml
 Type: System.Collections.Hashtable
@@ -347,8 +347,7 @@ Uses New-SNOWObject as a template function.
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWUserGroup.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWUserGroup.md)
+[https://github.com/insomniacc/PSSnow/wiki/New-SNOWUserGroup](https://github.com/insomniacc/PSSnow/wiki/New-SNOWUserGroup)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

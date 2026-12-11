@@ -9,7 +9,7 @@ function Remove-SNOWDepartment {
     .OUTPUTS
         PSCustomObject. The full table record/s.
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Remove-SNOWDepartment.md
+        https://github.com/insomniacc/PSSnow/wiki/Remove-SNOWDepartment
     .LINK
         https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest
     .EXAMPLE

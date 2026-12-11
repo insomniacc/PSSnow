@@ -33,7 +33,7 @@ Attaches test.txt to the user_record for bruce.wayne and returns the download li
 ## PARAMETERS
 
 ### -File
-{{ Fill File Description }}
+Path to the file to upload
 
 ```yaml
 Type: System.IO.FileInfo
@@ -108,7 +108,7 @@ Accept wildcard characters: False
 ```
 
 ### -AsBatchRequest
-{{ Fill AsBatchRequest Description }}
+Returns the request for Invoke-SNOWBatch instead of making the call
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -154,7 +154,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -181,8 +181,7 @@ Default max file size is 1024MB.
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWAttachment.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWAttachment.md)
+[https://github.com/insomniacc/PSSnow/wiki/New-SNOWAttachment](https://github.com/insomniacc/PSSnow/wiki/New-SNOWAttachment)
 
 [https://docs.servicenow.com/csh?topicname=c_AttachmentAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_AttachmentAPI.html&version=latest)
-
 

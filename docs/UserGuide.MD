@@ -10,31 +10,108 @@
 - [Batch API](#batch-api)
 - [Import API](#import-api)
 - [ServiceCatalog API](#servicecatalog-api)
+- [CMDB Instance API](#cmdb-instance-api)
+- [Identification and Reconciliation API](#identification-and-reconciliation-api)
+- [Change Management API](#change-management-api)
+- [Email API](#email-api)
+- [Knowledge Management API](#knowledge-management-api)
+- [CI/CD API](#cicd-api)
+    - [Moving update sets between instances](#moving-update-sets-between-instances)
+- [User Role Inheritance API](#user-role-inheritance-api)
 - [Invoke-SNOWRestMethod](#invoke-snowrestmethod)
 - [All Functions](#all-functions)
   
 # Authentication
-Please see [REST API Security](https://docs.servicenow.com/bundle/tokyo-application-development/page/integrate/inbound-rest/concept/c_RESTAPI.html#d704019e666) for more information on permissions.  
-The relevant ACLs/permissions will be required before being able to use the REST API.  
-Some tables also require individual permissions depending on configuration.  
-  
-## Basic
+PSSnow supports three ways to authenticate. In order of preference:
+
+| Method | Recommended for | Notes |
+|---|---|---|
+| [OAuth client credentials](#oauth-client-credentials-recommended) | Scripts, scheduled tasks and pipelines | **Recommended.** No user password is sent or stored, tokens are short lived and renewed automatically |
+| [OAuth password grant](#oauth-password-grant-legacy) | Existing integrations not yet migrated | Legacy. Deprecated by OAuth 2.1 and can be disabled on the instance |
+| [Basic](#basic-authentication-not-recommended) | Quick tests on a personal developer instance only | Not recommended. ServiceNow is restricting inbound basic authentication |
+
+Whichever method is used, the account needs the roles (and any ACLs) for the APIs and tables it works with, see [Roles for an integration user](#roles-for-an-integration-user).  
+Please see [REST API security](https://docs.servicenow.com/csh?topicname=c_RESTAPI.html&version=latest) for more information.
+
+## OAuth client credentials (recommended)
+The client credentials grant is the ServiceNow recommended method for system to system integrations. The OAuth application authenticates as itself and runs as the user set on the application (the *OAuth Application User*), so no user password is involved.
+
+```powershell
+$ClientSecret = Read-Host -Prompt "Client secret" -AsSecureString
+Set-SNOWAuth -Instance "InstanceName" -ClientID "<client id>" -ClientSecret $ClientSecret
+```
+
+An access token is requested straight away (so a misconfiguration fails at `Set-SNOWAuth`), kept in memory for the session and renewed automatically before it expires.
+
+### Setting up the instance
+Requires the `admin` (or `oauth_admin`) role. Available from the Washington DC release.
+
+1. Create a dedicated integration user with only the roles it needs (see [Roles for an integration user](#roles-for-an-integration-user)). Tick *Web service access only* so the account cannot log in to the UI.
+2. Enable the client credentials grant for inbound OAuth: create (or set) the system property `glide.oauth.inbound.client.credential.grant_type.enabled` with type `true | false` and value `true`. It is `false` by default.
+3. Create the OAuth application. On Zurich and later use *System OAuth > Inbound Integrations > New integration > OAuth - Client credentials grant*, on earlier releases *System OAuth > Application Registry > Create an OAuth API endpoint for external clients*.
+4. Set the *OAuth Application User* on the application to the integration user (on earlier releases you may need to add the field to the form).
+5. Copy the client id and client secret.
+
+## OAuth password grant (legacy)
+The resource owner password credentials (ROPC) grant sends a username and password to get a token. OAuth 2.1 deprecates it, and ServiceNow's instance security hardening recommends turning it off with `glide.oauth.inbound.ropc.grant_type.disabled`. Use client credentials for new integrations.
+
+```powershell
+$Credential = Get-Credential
+$ClientSecret = Read-Host -Prompt "Client secret" -AsSecureString
+Set-SNOWAuth -Instance "InstanceName" -Credential $Credential -ClientID "<client id>" -ClientSecret $ClientSecret
+```
+Once the access token expires the refresh token is used to get a new one. If the refresh token has also expired, a new token is requested with the original credentials, so long running sessions do not need `Set-SNOWAuth` to be run again.  
+On Zurich and later the OAuth application must allow the *Resource Owner Password Credentials* grant type.
+
+## Basic authentication (not recommended)
+Basic authentication sends the username and password with every request. ServiceNow is restricting inbound basic authentication (it can be blocked by the instance's REST API access policies), so only use it for quick tests against a personal developer instance.
+
 ```powershell
 Set-SNOWAuth -Instance "InstanceName" -Credential (Get-Credential)
 ```
 
-## OAuth
-```powershell
-$Credential = (get-credential)
-$ClientID = "5370b72a1afc4212bdeee1ff81d91bf3"
-$ClientSecret = "myClientSecret" | ConvertTo-SecureString -Force -AsPlainText
-Set-SNOWAuth -Instance "InstanceName" -Credential $SnowCred -ClientId $clientID  -ClientSecret $ClientSecret -verbose
-```
-OAuth authentication works by initially making a request with credentials to get an access token.  
-The access token is then stored in script scope.  Once it expires a refresh token is automatically used to obtain a new access token.
-[More information can be seen here.](https://www.servicenow.com/community/developer-articles/video-how-to-authenticate-to-servicenow-rest-apis-using-oauth/ta-p/2330464)
+## Instance names and custom domains
+`-Instance` accepts an instance name (`dev123456`), a host name or a URL, so instances on custom domains or other ServiceNow domains are supported:
 
-> ❕ Please note that access token lifetimes should be no less than 5minutes (By default they are 30mins). This is due to a buffer period (for long running calls) being added in to the Assert-SNOWAuth private function.
+```powershell
+Set-SNOWAuth -Instance "itsm.company.com" -ClientID $ClientID -ClientSecret $ClientSecret
+Set-SNOWAuth -Instance "https://acme.servicenowservices.com" -ClientID $ClientID -ClientSecret $ClientSecret
+```
+
+## Keeping secrets out of scripts
+Do not put passwords or client secrets in scripts or source control. Store them in a vault and read them at run time, for example with [Microsoft.PowerShell.SecretManagement](https://learn.microsoft.com/powershell/utility-modules/secretmanagement/overview):
+
+```powershell
+#One off: Set-Secret -Name PSSnowClientSecret -Secret (Read-Host -AsSecureString)
+Set-SNOWAuth -Instance "InstanceName" -ClientID $env:PSSNOW_CLIENT_ID -ClientSecret (Get-Secret -Name PSSnowClientSecret)
+```
+In CI/CD pipelines use the platform's secret store (e.g GitHub Actions secrets or Azure Key Vault) and convert the secret with `ConvertTo-SecureString -AsPlainText -Force` at run time.  
+Grant the integration user the least privilege it needs, rotate the client secret regularly, and keep access token lifetimes short.
+
+> ❕ Access token lifetimes should be no less than 5 minutes (by default they are 30 minutes). A token is renewed when it is within 3 minutes of expiring, to allow for long running calls.
+
+## Roles for an integration user
+Give the integration user only the roles for the APIs it uses. These were confirmed against a Zurich/Brazil personal developer instance:
+
+| Commands | Role(s) |
+|---|---|
+| Table API reads and writes for incidents, problems, changes and tasks | `itil` |
+| Users, groups and group members (`*-SNOWUser*`, `*-SNOWUserGroup*`), `Get-SNOWUserRoleInheritance` | `user_admin` |
+| Service Catalog API (`*-SNOWSC*` cart, order, record producer, catalog lookups) | `catalog` (default for all users), `itil` for the requested item tables |
+| Change Management API (`*-SNOWChange*`) | `sn_change_read` (read only), `itil` (create and update), `change_manager` (to approve) |
+| CMDB Instance and CMDB Meta APIs (`*-SNOWCMDBInstance`, `*-SNOWCMDBRelation`, `Get-SNOWCMDBMeta`) | `itil` (`asset` alone is refused) |
+| Identification and Reconciliation API (`Invoke-SNOWIdentifyReconcile`) | `itil` or `asset` |
+| Import Set API (`New-SNOWImport`, `Get-SNOWImport`) | `import_transformer` |
+| CI/CD API (`*-SNOWCICD*`) | `sn_cicd.sys_ci_automation` |
+| Attachment API | The read/write access of the record the attachment is on |
+| Email API (`Send-SNOWEmail`) | `email_api_send` |
+
+Some operations need `admin` (or a custom ACL) on a default instance, even with the roles above:
+- Deleting incidents and change tasks (`Remove-SNOWObject`, `Remove-SNOWChangeTask`) and changes through the Change Management API (`Remove-SNOWChange`)
+- Creating generic `task` records (`New-SNOWTask`) and creating `sc_request`, `sc_req_item` and `sc_task` records directly with the Table API (order through the Service Catalog API instead)
+- Updating RITM variables (`Set-SNOWRITMVariable`, the `sc_item_option` table) and replacing a user photo (`Set-SNOWUserPhoto` deletes the existing photo)
+- Sending email with `Send-SNOWEmail` (the `email_api_send` role alone was not enough on Zurich/Brazil)
+- Creating update sets (`New-SNOWCICDUpdateSet`), and `Get-SNOWSCDeliveryAddress`
 
 ## Rate Limit Handling
 By default rate limiting is not handled.  
@@ -43,8 +120,24 @@ If a rate limit is hit, an error will be thrown to state that this has happened,
   
 If you wish for the module to automatically handle these (e.g wait until the reset and then retry the command), please use ```-HandleRateLimiting``` on the Set-SNOWAuth command, but please be aware this could cause the command to 'hang' for up to 60 minutes depending on which policy has been triggered.  
 
+## Retries and errors
+Transient failures (502, 503, 504) are retried automatically with a backoff (2, 4, 8 seconds).  
+Timeouts and connection failures are also retried, except for POST requests, as the record may already have been created.  
+The number of retries can be set with `-MaxRetries` on Set-SNOWAuth (default 3, 0 disables retries).
+
+Errors include the message returned by ServiceNow, e.g `... ServiceNow: Operation Failed (ACL Exception Update Failed due to security constraints)`.  
+Errors are non-terminating, so a failure for one record does not stop the rest of the pipeline, and nothing is returned for the failed record. Use `-ErrorAction Stop` (or try/catch with it) to stop on the first error. Each failed request adds one record to `-ErrorVariable`, reported against the command you called (e.g `SNOWWebRequestFailed,Set-SNOWUser`).
+
+```powershell
+try{
+    $Users | Set-SNOWUser -active $false -ErrorAction Stop
+}catch{
+    Write-Warning "Stopped: $($_.Exception.Message)"
+}
+```
+
 ## Proxy Authentication
-By default, the module will attempt to detect if there is a proxy being used and it will apply default credentials if none are supplied.  
+By default, the module will attempt to detect if there is a proxy being used for the instance (honouring any bypass list) and it will apply default credentials if none are supplied.  
 Credentials can alternativly be provided to Set-SNOWAuth with the ```-ProxyCredential``` parameter.  
 Or to bypass detection and provide a specific proxy address ```-ProxyURI``` can also be used.  
 
@@ -154,8 +247,24 @@ email         : billie.cowley@example.com
 
 ### Pagination
 All get commands will automatically paginate calls so that requests do not time out.  
-By default 1000 records are returned in each request, until there are no more records left to fetch.  
-Each `Get-SNOW*` command has both `-limit` and `-offset` which will allow pagination to be controlled manually if this is needed.
+By default 1000 records are returned in each request, until there are no more records left to fetch (pagination stops when ServiceNow no longer returns a `next` link, or the `X-Total-Count` is reached).  
+Each `Get-SNOW*` command has both `-limit` and `-offset` which will allow pagination to be controlled manually if this is needed.  
+Lookups by `-Sys_ID` or `-Number` are always a single call.
+
+The page size can be changed for the session with `Set-SNOWPagination`:
+
+```powershell
+Set-SNOWPagination -Limit 2000
+```
+
+ServiceNow applies `sysparm_limit` before it removes the records the user cannot read (ACLs), so a single page can hold fewer records than requested. Paginated reads carry on until the end of the results (or the `-Limit`), so this only shows when `-Limit` is within the page size: e.g `-Limit 120` can return 119 records. The Aggregate API (`Get-SNOWStatistic -Count`) counts records the user cannot read as well.
+
+### Combining queries and parameters
+Field parameters on table specific commands (e.g `-active`, `-state`) can be combined with `-Query`. They are sent as name-value pairs alongside the encoded query, so display values work (e.g `-state Closed`, where an encoded query needs the stored value `state=7`):
+
+```powershell
+Get-SNOWIncident -Query "priority<=2^category=network" -active $false
+```
 
 ## Set-SNOWObject
 `Set-SNOW*` Commands require a `-sys_id` to indicate which record to modify. This value can be piped by property name.  
@@ -247,6 +356,14 @@ You can also set RITM variables in a similar manor:
 $RITM | Set-SNOWRITMVariable -Name "business_purpose" -Value "Test Value"
 ```
 
+Multi-row variable sets can be included with `-IncludeMultiRow`, each is returned as an array of row objects:
+
+```powershell
+(Get-SNOWRITMVariableSet -number RITM0010001 -IncludeMultiRow).server_list | Format-Table
+```
+
+Variable names are not unique across variable sets, if a name is repeated the duplicates are returned with a suffix (e.g `requested_for_2`).
+
 Please see function get-help examples for more.
 
 # Attachment API
@@ -261,6 +378,7 @@ Get-SNOWUser -user_name "Bruce.Wayne" | Get-SNOWAttachment -PassThru
 ```
 Omitting `-PassThru` will return the attachment record, but not the attachment itself.  
 While adding `-PassThru` will add the content into another property with the returned object.  
+Text, JSON and XML attachments are returned as text, anything else (images, PDFs, archives etc.) as a byte array, which can be saved with `[System.IO.File]::WriteAllBytes()`.  
 
 Alternatively if you wish to download the attachment directly to a file you can use the following:
 
@@ -288,11 +406,22 @@ Hidden attachments can still be seen using the `-DisregardSourceTable` parameter
 $User | Get-SNOWAttachment -DisregardSourceTable | Remove-SNOWAttachment
 ```
 
+Attachments can be renamed, and attributes (key value pairs such as alt text) added, updated and removed:
+
+```powershell
+$Attachment = Get-SNOWIncident -number "INC0010001" | Get-SNOWAttachment | Where-Object file_name -eq "image.png"
+$Attachment | Rename-SNOWAttachment -NewName "network-diagram.png"
+$Attachment | New-SNOWAttachmentAttribute -Key "alt_text" -Value "Network diagram of the London office"
+$Attachment | Get-SNOWAttachmentAttribute | Set-SNOWAttachmentAttribute -Value "Network diagram of the Leeds office"
+$Attachment | Remove-SNOWAttachmentAttribute -Key "alt_text"
+```
+
 
 # Batch API
 The Batch API allows sending multiple requests but within the same call, reducing the overhead.  
-All New-SNOW* and Set-SNOW* table commands in this module are supported.  
-Set-SNOWUserPhoto, New-SNOWAttachment are also supported.  
+All New-SNOW*, Set-SNOW* and Remove-SNOW* table commands in this module are supported.  
+Set-SNOWUserPhoto, New-SNOWAttachment and New-SNOWImport are also supported.  
+The scriptblock runs in your own scope (so local variables can be used), supported commands are batched and any other commands (e.g Get-SNOW*) run as normal.  
 
 Lets say as an example, we want to update all user email addresses based on first and last names.  
 In my test instance I have 621 users.  
@@ -312,10 +441,16 @@ Invoke-SNOWBatch -Scriptblock {
 Timing the above took only 8 seconds and made only 5 calls to the API.  
 (The default setting is 150 items per batch, however this can be adjusted with `-BatchSize`)
 
+Failed requests within a batch (status 400 or above) are written as errors, and requests ServiceNow could not process in time (`unserviced_requests`) are resubmitted automatically (`-MaxRetries`, default 2).
+
+Things to know:
+- ServiceNow limits the output of one batch call to about 10MB. The request that crosses the limit fails with "Max output size reached" and the requests after it are resubmitted, so large responses (e.g attachments, or `-PassThru` on many records) are better sent in smaller batches with `-BatchSize`.
+
 Note:  
 `-parallel` uses a bundled [Invoke-Parallel](https://github.com/RamblingCookieMonster/PowerShell/blob/master/Invoke-Parallel.ps1) all credit on that goes to [RamblingCookieMonster](https://github.com/RamblingCookieMonster)  
 
 # Import API
+Use the Import Set API rather than the Table API when data should go through a transform map: coalescing (updating existing records rather than creating duplicates), field mapping and transform scripts are applied as they are for imports in the platform.  
 Staging tables are often used as a way for importing data and creating transform maps into other tables.  
 As an example, I have a CSV with 10 fictional movies and their key properties.  
 In servicenow I have a  staging table, or import table called 'u_moviesimport' with a transform map which loads that data into a table with different column headings called 'u_custom_demo_table':
@@ -340,6 +475,23 @@ Count Name
 ```
 
 `New-SNOWImport` also supports the batching method shown above.
+
+Multiple records can also be sent in a single call with `-Records` (insertMultiple). Transforms for these run asynchronously by default:
+
+```powershell
+$Records = Import-Csv -Path "C:\temp\movies.csv" | ForEach-Object {
+    @{ "Title" = $_."Movie Title"; "Director" = $_.Director }
+}
+New-SNOWImport -Table "u_moviesimport" -Records $Records
+```
+
+The transform result for a staging record can be checked with `Get-SNOWImport -Table "u_moviesimport" -Sys_ID "<staging record sys_id>"`.
+
+Things to know:
+- `-Records` (insertMultiple) keys are column labels by default (e.g `"User ID"` rather than `user_id`), set in the staging table's Insert Multiple record (sys_rest_insert_multiple). Fields that do not match are skipped without an error.
+- `-Records` transforms run asynchronously, the response only says the records were loaded. ServiceNow's "Import Set Transformer" scheduled job transforms loaded import sets about once a minute, check progress with `Get-SNOWObject -Table sys_import_set -Sys_ID $Import.import_set_id -Fields state` (loaded, processed). If import sets stay "Loaded", check the job is not stuck in Running (System Scheduler > Scheduled Jobs).
+- The transform map decides which fields identify a record (coalesce). For example the demo `imp_user` User transform coalesces on email, so records without one fail with "coalesce values not present".
+- `-MultiImportSetID` (the `multi_import_set_id` of an earlier response) adds the records to that multi import set, `-RunAfter` (an `import_set_id`) transforms them after that import set completes.
 
 # ServiceCatalog API
 There are many benefits of creating a request via the service catalog API, rather than say, just creating a request via the table API.  
@@ -369,6 +521,304 @@ Invoke-SNOWSCCart -Checkout -PassThru
 
 #Empty the cart
 Invoke-SNOWSCCart -Empty
+
+#Submit the cart (works with both one-step and two-step checkout)
+Invoke-SNOWSCCart -SubmitOrder -PassThru
+
+#Change the quantity of, or remove, an item in the cart
+(Get-SNOWSCCart).items | Select-Object -First 1 | Set-SNOWSCCartItem -Quantity 2
+(Get-SNOWSCCart).items | Select-Object -First 1 | Remove-SNOWSCCartItem
+```
+
+Catalogs, categories and items (including their variables) can be browsed, and items ordered directly without the cart:
+
+```powershell
+#Find an item and inspect its variables
+$Item = Get-SNOWSCCatalogItem -Text "Standard Laptop" -Limit 1
+(Get-SNOWSCCatalogItem -Sys_ID $Item.sys_id).variables | Select-Object name, label, mandatory
+
+#Order it immediately
+New-SNOWSCOrder -Sys_ID $Item.sys_id -Properties @{business_purpose = "New starter"} -PassThru
+
+#Check who the item can be ordered on behalf of, and get a user's delivery address
+(Get-SNOWSCInvalidDelegatedUser -Sys_ID $Item.sys_id -User "<user sys_id>","<user sys_id>").invalidUsers
+Get-SNOWUser -user_name "bruce.wayne" | Get-SNOWSCDeliveryAddress
+Test-SNOWSCItemDelegation -Sys_ID $Item.sys_id -User "62826bf03710200044e0bfc8bcbe5df1"
+
+#Get the display value of a variable value, e.g the name of a referenced user
+Get-SNOWSCVariableDisplayValue -Sys_ID "2a3947a10a0a020e007f12648f8790c0" -Value "62826bf03710200044e0bfc8bcbe5df1"
+
+#Wishlist
+New-SNOWSCWishlistItem -Sys_ID $Item.sys_id
+Get-SNOWSCWishlist
+
+#Submit a record producer (e.g create an incident)
+Invoke-SNOWSCRecordProducer -Sys_ID "<record producer sys_id>" -Properties @{urgency = "2"; comments = "Printer offline"} -PassThru
+```
+
+Ordering from an order guide takes three steps. The guide's variables are submitted to find the items it selects, those items (all of them, with any mandatory variables) are added to the cart, then the cart is submitted:
+
+```powershell
+$Guide = "<order guide sys_id>"
+$GuideItems = Get-SNOWSCOrderGuideItem -Sys_ID $Guide -Properties @{position = "developer"}
+#Mandatory variables of each item
+$GuideItems | Select-Object name, @{ n = 'mandatory'; e = { ($_.variables | Where-Object mandatory).name } }
+
+$Items = $GuideItems | ForEach-Object {
+    @{ sys_id = $_.sys_id; sysparm_quantity = 1; variables = @{} } #add each item's mandatory variables here
+}
+Invoke-SNOWSCOrderGuide -Sys_ID $Guide -Items $Items
+Invoke-SNOWSCCart -SubmitOrder -PassThru
+```
+
+Things to know:
+- Wishlists only work for catalogs with `enable_wish_list` set (Service Catalog > Catalogs), otherwise ServiceNow returns "Item cannot be added to Wish List".
+- `Remove-SNOWSCCartItem` also removes wishlist items (they are cart items in a separate cart).
+- ServiceNow blocks two variable sets on one item from sharing a variable name (the "Check for same name variables" business rule).
+- `Get-SNOWSCCatalogItem -Type` only filters on `record_producer` and `order_guide`.
+
+# CMDB Instance API
+The CMDB Instance API creates and updates CIs through identification and reconciliation, so duplicates are avoided and the discovery source is recorded.  
+`-Source` must be a valid choice for the discovery_source field (e.g ServiceNow).
+
+```powershell
+#List CIs in a class
+Get-SNOWCMDBInstance -ClassName "cmdb_ci_linux_server" -Query "nameSTARTSWITHlnx" -Limit 10
+
+#Get a CI with its relations
+Get-SNOWCMDBInstance -ClassName "cmdb_ci_linux_server" -Sys_ID "<sys_id>"
+
+#Create / update
+New-SNOWCMDBInstance -ClassName "cmdb_ci_linux_server" -Source "ServiceNow" -Attributes @{name = "lnx01"; ip_address = "10.0.0.1"} -PassThru
+Set-SNOWCMDBInstance -ClassName "cmdb_ci_linux_server" -Sys_ID "<sys_id>" -Source "ServiceNow" -Attributes @{ram = "16384"}
+
+#Relations
+New-SNOWCMDBRelation -ClassName "cmdb_ci_linux_server" -Sys_ID "<sys_id>" -Source "ServiceNow" -OutboundRelations @{target = "<ci sys_id>"; type = "<cmdb_rel_type sys_id>"}
+Remove-SNOWCMDBRelation -ClassName "cmdb_ci_linux_server" -Sys_ID "<sys_id>" -Relation_Sys_ID "<cmdb_rel_ci sys_id>"
+
+#Class metadata (attributes, identification and relationship rules)
+(Get-SNOWCMDBMeta -ClassName "cmdb_ci_linux_server").attributes | Select-Object element, label
+```
+
+`Set-SNOWCMDBInstance` updates only the attributes provided, use `-Replace` for a full update (PUT).
+
+# Identification and Reconciliation API
+Sends CIs (and their relations) through the Identification and Reconciliation engine, which matches existing CIs to avoid duplicates and only accepts data from authorized sources.  
+`-Simulate` shows what would happen (insert/update) without committing anything.
+
+```powershell
+$Items = @(
+    @{ className = "cmdb_ci_linux_server"; values = @{ name = "lnx01"; serial_number = "ABC123" } }
+    @{ className = "cmdb_ci_app_server_tomcat"; values = @{ name = "tomcat@lnx01"; install_directory = "/opt/tomcat"; tcp_port = "8080" } }
+)
+$Relations = @( @{ parent = 1; child = 0; type = "Runs on::Runs" } )
+
+(Invoke-SNOWIdentifyReconcile -DataSource "ServiceNow" -Items $Items -Relations $Relations -Simulate).items | Select-Object className, operation
+Invoke-SNOWIdentifyReconcile -DataSource "ServiceNow" -Items $Items -Relations $Relations
+```
+The enhanced options (`-PartialPayloads`, `-PartialCommits`, `-DeduplicatePayloads`, `-GenerateSummary`) use the enhanced endpoint.
+
+# Change Management API
+The Change Management API is change model and type aware (normal, emergency, standard), and covers approvals, CIs, conflicts and scheduling.  
+`Get-SNOWChangeRequest` / `New-SNOWChangeRequest` etc. still query the change_request table directly.
+
+```powershell
+#Create changes (Get-SNOWChangeModel lists the available change models)
+$Change = New-SNOWChange -Type Normal -Properties @{ short_description = "Upgrade database" } -PassThru
+Get-SNOWChangeModel | Select-Object name, sys_id
+New-SNOWChange -Model "Normal" -Properties @{ short_description = "Upgrade database" }
+$Template = Get-SNOWStandardChangeTemplate -TextSearch "reboot" | Select-Object -First 1
+New-SNOWChange -StandardTemplate $Template.sys_id -Properties @{ short_description = "Reboot lnx01" }
+
+#Query and update
+Get-SNOWChange -Type Emergency -Query "active=true"
+Get-SNOWChange -Query "number=CHG0030001" | Set-SNOWChange -Properties @{ work_notes = "Updated" }
+Get-SNOWChangeState -Sys_ID $Change.sys_id
+
+#CIs, impacted services and risk
+Add-SNOWChangeCI -Sys_ID $Change.sys_id -AssociationType Affected -CI "<ci sys_id>" -RefreshImpactedServices -Wait
+Get-SNOWChangeCI -Sys_ID $Change.sys_id -AssociationType Impacted
+Update-SNOWChangeImpactedService -Sys_ID $Change.sys_id -Wait
+Update-SNOWChangeRisk -Sys_ID "<standard change sys_id>"    #standard changes only
+
+#Conflicts and approvals
+Start-SNOWChangeConflictCheck -Sys_ID $Change.sys_id
+(Get-SNOWChangeConflict -Sys_ID $Change.sys_id).conflicts
+Stop-SNOWChangeConflictCheck -Sys_ID $Change.sys_id      #cancels a running check
+Set-SNOWChangeApproval -Sys_ID $Change.sys_id -State Rejected -Comments "Backout plan missing"
+
+#Scheduling
+Get-SNOWChangeSchedule -Sys_ID $Change.sys_id -Wait
+Set-SNOWChangeSchedule -Sys_ID $Change.sys_id -DurationSeconds 7200 -Wait
+
+#Removing changes and change tasks (requires change_manager or admin)
+Remove-SNOWChangeTask -Sys_ID "<change_task sys_id>"
+Remove-SNOWChange -Sys_ID $Change.sys_id
+```
+
+Fields are returned as values by default, use `-DisplayValue true` for display values or `-DisplayValue all` for both.  
+CI association, scheduling and impacted service refreshes run asynchronously in ServiceNow, `-Wait` waits for the result (or pipe the returned worker into `Get-SNOWChangeWorker -Wait`).
+
+# Email API
+Requires the email_api_send role.
+
+```powershell
+Send-SNOWEmail -To "bruce.wayne@example.com" -Subject "Maintenance tonight" -Body "Servers will be patched at 22:00"
+
+#Associate the email with a record so it shows in the activity stream
+Get-SNOWIncident -number "INC0010001" | Send-SNOWEmail -To "user@example.com" -Subject "Update" -Body "<b>Resolved</b>" -BodyAsHtml -PassThru | Get-SNOWEmail
+```
+
+# Knowledge Management API
+Reads articles as users see them in the knowledge portal (search, featured and most viewed lists, the rendered article content and attachments), taking knowledge base and user criteria permissions into account. Use the Table API (`Get-SNOWObject -Table kb_knowledge`) to read or update the article records themselves.  
+Requires the Knowledge API (sn_km_api) plugin.
+
+```powershell
+Get-SNOWKnowledgeArticle -Search "vpn" -Filter "workflow_state=published" -Limit 5
+Get-SNOWKnowledgeArticle -Featured
+Get-SNOWKnowledgeArticle -MostViewed -Limit 10
+
+#Full article content and attachments
+$Article = Get-SNOWKnowledgeArticle -Article "KB0010001"
+$Article.content
+$Article.attachments | Get-SNOWKnowledgeArticleAttachment -Article $Article.sys_id -OutFile { "C:\temp\$($_.file_name)" }
+```
+
+Things to know:
+- Search only returns published articles, drafts are left out.
+- `attachments` is only filled in when the article's Display attachments field (`display_attachments`) is true.
+
+# CI/CD API
+For deployment pipelines (Azure DevOps, GitHub Actions, Jenkins etc.). Requires the sn_cicd.sys_ci_automation or admin role, and the CICD REST API plugin (com.glide.continuousdelivery) for update sets.
+Operations run asynchronously in ServiceNow and return a progress id, pipe the response into `Get-SNOWCICDProgress -Wait` to wait for them to finish. Failed operations are written as errors.
+
+```powershell
+#Applications from the application repository
+Publish-SNOWCICDApp -Scope "x_acme_app" -Version "1.0.3" -DevNotes "Approval fixes" | Get-SNOWCICDProgress -Wait
+$Install = Install-SNOWCICDApp -Scope "x_acme_app" -Version "1.0.3"
+$Install | Get-SNOWCICDProgress -Wait
+Undo-SNOWCICDApp -Scope "x_acme_app" -Version $Install.rollback_version
+
+#Batch install applications and plugins
+$Batch = Install-SNOWCICDBatch -Name "Release 42" -Package @(
+    @{ id = "90eb8d3a1b1e1010e2ad6283cc4bcbd5"; type = "application"; requested_version = "1.0.3" }
+    @{ id = "com.glide.continuousdelivery"; type = "plugin" }
+)
+$Batch | Get-SNOWCICDProgress -Wait | Get-SNOWCICDBatchResult
+$Batch | Undo-SNOWCICDBatch
+
+#Plugins
+Enable-SNOWCICDPlugin -ID "com.servicenow_now_calendar" | Get-SNOWCICDProgress -Wait
+
+#Source control
+$GitCredential = (Get-SNOWObject -Table basic_auth_credentials -Query "name=GitHub acme" -Fields sys_id).sys_id #Git username and personal access token, with read and write access
+Import-SNOWCICDApp -RepoUrl "https://github.com/acme/x_acme_app.git" -Branch "main" -CredentialSysID $GitCredential | Get-SNOWCICDProgress -Wait
+Sync-SNOWCICDSourceControl -Scope "x_acme_app" -Branch "release/1.1" | Get-SNOWCICDProgress -Wait
+
+#Automated tests, failing the pipeline if any tests fail
+$Results = Start-SNOWCICDTestSuite -Name "Smoke tests" | Get-SNOWCICDProgress -Wait -TimeoutSeconds 1800 | Get-SNOWCICDTestSuiteResult
+if($Results.rolledup_test_failure_count -gt 0){ throw "$($Results.rolledup_test_failure_count) tests failed" }
+
+#Instance scans (scans use -InstanceScan to track progress)
+Start-SNOWCICDInstanceScan -Full | Get-SNOWCICDProgress -InstanceScan -Wait -TimeoutSeconds 3600
+
+#Update sets: create, retrieve from another instance, preview, commit and back out (see Moving update sets between instances below)
+New-SNOWCICDUpdateSet -Name "CHG0040007 - Approvals" -Scope "global"
+Receive-SNOWCICDUpdateSet -Sys_ID "73dd24e39dcd1e10f877036c70ae59ae" -SourceSysID "4bc2a2a59d811e10f877036c70ae59c5" | Get-SNOWCICDProgress -Wait
+Test-SNOWCICDUpdateSet -Sys_ID "4ee89999c9e19e10f877184664aecd42" | Get-SNOWCICDProgress -Wait
+Install-SNOWCICDUpdateSet -Sys_ID "4ee89999c9e19e10f877184664aecd42" | Get-SNOWCICDProgress -Wait
+Undo-SNOWCICDUpdateSet -Sys_ID "73dd24e39dcd1e10f877036c70ae59ae"
+```
+
+Rollbacks and back outs ask for confirmation, use `-Confirm:$false` in unattended pipelines.
+
+Things to know:
+- Running automated tests through the API needs the `sn_atf.schedule.enabled` system property, and ServiceNow only accepts it once `sn_atf.runner.enabled` is true, so set that one first.
+- `Install-SNOWCICDApp` also installs ServiceNow Store applications, not only applications from the company's application repository.
+- The first install of an application cannot be rolled back with `Undo-SNOWCICDApp`, only an upgrade (use the `rollback_version` returned by the install).
+- A full instance scan takes longer than the 600 second default of `Get-SNOWCICDProgress -TimeoutSeconds`.
+
+## Moving update sets between instances
+Promotes customisations from one instance to another (for example dev → test → prod) without exporting and importing XML by hand. It does the same as the **Retrieved Update Sets** page in ServiceNow, so it can run unattended in a release pipeline, with the preview acting as a gate before anything is committed.
+
+The commands run against the **target** instance (the one receiving the changes), which pulls the update set from the **source**. PSSnow holds one connection at a time, so use `Set-SNOWAuth` to switch between them.
+
+Requirements
+- The CICD REST API plugin (com.glide.continuousdelivery) on the target, and the sn_cicd.sys_ci_automation (or admin) role for the account PSSnow uses on the target.
+- An admin account on the source, saved on the target in an update source record (`sys_update_set_source`). ServiceNow uses it to read the update set from the source.
+- The update set must be **Complete** on the source.
+
+### 1. Register the source instance (once)
+```powershell
+Set-SNOWAuth -Instance "acmetest" -ClientID $env:PSSNOW_CLIENT_ID -ClientSecret (Get-Secret -Name PSSnowTestSecret)
+
+#The password is an encrypted field, so it has to be sent with -InputDisplayValue
+$Source = New-SNOWObject -Table sys_update_set_source -InputDisplayValue -PassThru -Properties @{
+    name     = "Dev"
+    url      = "https://acmedev.service-now.com"
+    username = "svc_updateset"
+    password = (Get-Secret -Name AcmeDevUpdateSet -AsPlainText)
+    type     = "dev"
+    active   = "true"
+}
+#ServiceNow checks the connection when the record is saved, instance_id is filled in when it succeeds
+$Source.instance_id
+
+#Later runs can look it up instead
+$Source = Get-SNOWObject -Table sys_update_set_source -Query "name=Dev" -Fields sys_id,instance_id
+```
+
+### 2. Find the update set on the source and mark it complete
+```powershell
+Set-SNOWAuth -Instance "acmedev" -ClientID $env:PSSNOW_CLIENT_ID -ClientSecret (Get-Secret -Name PSSnowDevSecret)
+$UpdateSet = Get-SNOWObject -Table sys_update_set -Query "name=CHG0040007 - Approvals" -Fields sys_id,name,state
+Set-SNOWObject -Table sys_update_set -Sys_ID $UpdateSet.sys_id -Properties @{ state = "complete" }
+```
+This step is often done by the developer when they finish the work.
+
+### 3. Retrieve, preview and commit on the target
+Each step returns a CI/CD progress object. The result of a retrieve includes `remote_update_set_id` (the retrieved copy) and the result of a commit includes `local_update_set_id` (the committed update set), so they can be piped straight into the next command.
+```powershell
+Set-SNOWAuth -Instance "acmetest" -ClientID $env:PSSNOW_CLIENT_ID -ClientSecret (Get-Secret -Name PSSnowTestSecret)
+
+#-CleanupRetrieved replaces a copy retrieved earlier (e.g after more changes on the source)
+$Retrieved = Receive-SNOWCICDUpdateSet -Sys_ID $UpdateSet.sys_id -SourceSysID $Source.sys_id -CleanupRetrieved | Get-SNOWCICDProgress -Wait
+
+#Preview. A preview with problems is reported as an error
+$Preview = $Retrieved | Test-SNOWCICDUpdateSet | Get-SNOWCICDProgress -Wait -ErrorAction SilentlyContinue
+if($Preview.status -ne "2"){
+    Get-SNOWObject -Table sys_update_preview_problem -Query "remote_update_set=$($Retrieved.remote_update_set_id)^statusISEMPTY" -Fields type,description,missing_item
+    throw "Preview problems found: $($Preview.status_message)"
+}
+
+#Commit
+$Commit = $Retrieved | Install-SNOWCICDUpdateSet | Get-SNOWCICDProgress -Wait
+$Commit.local_update_set_id
+```
+`-SourceInstanceID $Source.instance_id` can be used instead of `-SourceSysID`, and `Receive-SNOWCICDUpdateSet -AutoPreview` previews as part of the retrieve.
+
+To commit several update sets in one operation, in the order given:
+```powershell
+Install-SNOWCICDUpdateSet -Sys_ID $Retrieved1.remote_update_set_id, $Retrieved2.remote_update_set_id | Get-SNOWCICDProgress -Wait
+```
+
+### Preview problems
+A typical problem is a collision, "Found a local update that is newer than this one", when a record was changed on the target after the version being imported was made. While a problem is open, a commit is refused with *409 The remote update set has unresolved preview problems*. There are two ways forward:
+- Resolve each problem in ServiceNow (**Accept remote update** or **Skip remote update** on the update set's preview problems), then run the commit again. These actions cannot be done through the Table API, changing the problem's `status` field has no effect.
+- Commit anyway with `Install-SNOWCICDUpdateSet -Force`. Every update in the update set is applied, **overwriting** the newer changes on the target, so only use it when the source should win.
+
+### Backing out
+```powershell
+$Commit | Undo-SNOWCICDUpdateSet -Confirm:$false | Get-SNOWCICDProgress -Wait
+```
+Back out update sets in the reverse order they were committed. A back out fails with "Found 1 problem. Fix the problem and try the back out process again" if a record it would restore has been changed on the target since the commit, resolve that in ServiceNow on the local update set. `-KeepInstalls` keeps any batch installs that were made when the update set was committed.
+
+# User Role Inheritance API
+Requires the user_admin role.
+
+```powershell
+#Roles granted directly or through other roles (from_role) and through groups (from_group)
+Get-SNOWUser -user_name "bruce.wayne" | Get-SNOWUserRoleInheritance
 ```
 
 # Invoke-SNOWRestMethod

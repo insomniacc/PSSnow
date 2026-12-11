@@ -32,7 +32,7 @@ Returns the count of active users in the user table
 ## PARAMETERS
 
 ### -Table
-{{ Fill Table Description }}
+The table name, e.g incident
 
 ```yaml
 Type: System.String
@@ -172,7 +172,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -199,8 +199,7 @@ If an ACL prevents the requesting user from accessing any record in the table, t
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWStatistic.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWStatistic.md)
+[https://github.com/insomniacc/PSSnow/wiki/Get-SNOWStatistic](https://github.com/insomniacc/PSSnow/wiki/Get-SNOWStatistic)
 
 [https://docs.servicenow.com/csh?topicname=c_AggregateAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_AggregateAPI.html&version=latest)
-
 

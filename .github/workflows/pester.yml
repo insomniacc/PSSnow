@@ -1,0 +1,86 @@
+name: PesterTests
+
+# Runs only on pull requests into main. Require the "PesterTests" check in the main branch rule to block merging until it passes.
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Test (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows PowerShell 5.1
+            os: windows-latest
+            shell: powershell
+          - name: PowerShell 7 on Windows
+            os: windows-latest
+            shell: pwsh
+          - name: PowerShell 7 on Linux
+            os: ubuntu-latest
+            shell: pwsh
+          - name: PowerShell 7 on macOS
+            os: macos-latest
+            shell: pwsh
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install test dependencies
+        run: |
+          if ($PSVersionTable.PSEdition -eq 'Desktop') {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force -Scope CurrentUser | Out-Null
+          }
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module -Name Pester -MinimumVersion 6.3.0 -Force -SkipPublisherCheck -Scope CurrentUser
+          Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
+
+      - name: Analyze and test
+        run: ./Build.ps1 -Test
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ matrix.os }}-${{ matrix.shell }}
+          path: TestResults.xml
+          if-no-files-found: ignore
+
+  version:
+    name: Version check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Every merge into main is released, so the pull request must carry a version that has not been released yet
+      - name: Check the module version has not been released
+        shell: pwsh
+        run: |
+          $Version = (Import-PowerShellDataFile -Path ./src/PSSnow.psd1).ModuleVersion
+          if (git ls-remote --tags origin "refs/tags/v$Version") {
+            throw "v$Version has already been released. Bump ModuleVersion in src/PSSnow.psd1 and add a CHANGELOG section for it."
+          }
+          if (-not (Select-String -Path ./CHANGELOG.md -Pattern "^## \[$([regex]::Escape($Version))\]" -Quiet)) {
+            Write-Output "::warning::CHANGELOG.md has no '## [$Version]' section, the release notes will be empty"
+          }
+          Write-Output "Version $Version will be released when this pull request is merged"
+
+  # The single check to require in the branch rule: passes only when every test job and the version check passed
+  pester-tests:
+    name: PesterTests
+    needs: [test, version]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the results
+        run: |
+          echo "Tests: ${{ needs.test.result }}, version check: ${{ needs.version.result }}"
+          if [ "${{ needs.test.result }}" != "success" ] || [ "${{ needs.version.result }}" != "success" ]; then
+            exit 1
+          fi

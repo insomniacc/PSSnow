@@ -9,7 +9,7 @@ function Remove-SNOWUserGroup {
     .OUTPUTS
         PSCustomObject. The full table record/s.
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Remove-SNOWUserGroup.md
+        https://github.com/insomniacc/PSSnow/wiki/Remove-SNOWUserGroup
     .LINK
         https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest
     .EXAMPLE

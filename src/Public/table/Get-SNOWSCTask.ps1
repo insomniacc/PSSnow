@@ -9,11 +9,14 @@ function Get-SNOWSCTask {
     .OUTPUTS
         PSCustomObject. The full table record/s.
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWSCTask.md
+        https://github.com/insomniacc/PSSnow/wiki/Get-SNOWSCTask
     .LINK
         https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest
     .EXAMPLE
-        Get-SNOWTask -limit 1 -verbose
+        Get-SNOWSCTask -number "SCTASK0010001"
+        Returns a single catalog task by number
+    .EXAMPLE
+        Get-SNOWSCTask -limit 1 -verbose
         Returns a single Task from the sc_task table
     #>
 

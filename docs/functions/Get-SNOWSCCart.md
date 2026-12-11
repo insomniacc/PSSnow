@@ -30,7 +30,7 @@ returns the cart object, no parameters required.
 ## PARAMETERS
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -55,8 +55,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWSCCart.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWSCCart.md)
+[https://github.com/insomniacc/PSSnow/wiki/Get-SNOWSCCart](https://github.com/insomniacc/PSSnow/wiki/Get-SNOWSCCart)
 
 [https://docs.servicenow.com/csh?topicname=c_ServiceCatalogAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_ServiceCatalogAPI.html&version=latest)
-
 

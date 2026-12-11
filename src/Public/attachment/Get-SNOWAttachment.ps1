@@ -7,7 +7,7 @@ function Get-SNOWAttachment {
     .NOTES
         System limitations on uploaded files, such as maximum file size and allowed attachment types are configured within ServiceNow. Default max file size is 1024MB.
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWAttachment.md
+        https://github.com/insomniacc/PSSnow/wiki/Get-SNOWAttachment
     .LINK
         https://docs.servicenow.com/csh?topicname=c_AttachmentAPI.html&version=latest
     .EXAMPLE
@@ -15,7 +15,11 @@ function Get-SNOWAttachment {
         Provide the sys_id of an attachment to look it up directly
     .EXAMPLE
         Get-SNOWAttachment -Sys_ID a73f6d2447292110d3e5fa8bd36d4304 -PassThru
-        Downloads and returns the binary data for the attachment
+        Downloads and returns the attachment content in the 'content' property. Text, JSON and XML files are returned as text, anything else as a byte array.
+    .EXAMPLE
+        $Attachment = Get-SNOWAttachment -Sys_ID a73f6d2447292110d3e5fa8bd36d4304 -PassThru
+        [System.IO.File]::WriteAllBytes("C:\temp\$($Attachment.file_name)", $Attachment.content)
+        Saves binary content returned with -PassThru
     .EXAMPLE
         Get-SNOWAttachment -Sys_ID a73f6d2447292110d3e5fa8bd36d4304 -PassThru -OutputDestination "c:\temp"
         Downloads and saves the attachment into the specified destination folder with the original filename
@@ -35,6 +39,7 @@ function Get-SNOWAttachment {
         [Parameter(ParameterSetName='Attachment', Mandatory)]
         [ValidateScript({ $_ | Confirm-SysID -ValidateScript })]
         [string]
+        #The sys_id of an attachment record
         $Sys_ID,
         [Parameter(ValueFromPipeline, ParameterSetName='SNOWObject', Mandatory)]
         [ValidateScript({ 
@@ -45,6 +50,7 @@ function Get-SNOWAttachment {
             }
         })]
         [PSCustomObject]
+        #Any record with a sys_id (e.g from a Get-SNOW* command). Returns its attachments, or the attachment itself if an attachment record is piped
         $SNOWObject,
         [Parameter(ParameterSetName='Query',Mandatory)]
         [string]
@@ -54,46 +60,54 @@ function Get-SNOWAttachment {
         [Parameter(ParameterSetName='SNOWObject')]
         [ValidateRange(0, [int]::MaxValue)]
         [int]
+        #Number of records to skip
         $Offset,
         [Parameter(ParameterSetName='Query')]
         [Parameter(ParameterSetName='SNOWObject')]
         [ValidateRange(0, [int]::MaxValue)]
         [int]
+        #Maximum number of attachment records to return
         $Limit,
         [Parameter(ParameterSetName='Attachment')]
         [Parameter(ParameterSetName='SNOWObject')]
         [Parameter(ParameterSetName='Query')]
         [switch]
+        #Downloads the attachment content. Text, JSON and XML content is returned as text, anything else as a byte array
         $PassThru,
         [Parameter(ParameterSetName='Attachment')]
         [Parameter(ParameterSetName='SNOWObject')]
         [Parameter(ParameterSetName='Query')]
         [string]
+        #Folder to save attachments to (implies -PassThru)
         $OutputDestination,
         [Parameter(ParameterSetName='Attachment')]
         [Parameter(ParameterSetName='SNOWObject')]
         [Parameter(ParameterSetName='Query')]
         [string]
+        #File name to save the attachment as (defaults to the original file name)
         $OutputFilename,
         [Parameter(ParameterSetName='Attachment')]
         [Parameter(ParameterSetName='SNOWObject')]
         [Parameter(ParameterSetName='Query')]
         [switch]
+        #Creates the destination folder if needed and overwrites existing files without prompting
         $Force,
         [Parameter(ParameterSetName='Query')]
         [Parameter(ParameterSetName='SNOWObject')]
         [ValidateRange(1, [int]::MaxValue)]
         [int]
+        #Records per page when paginating
         $PaginationAmount = 50,
         [Parameter(ParameterSetName='Attachment')]
         [Parameter(ParameterSetName='SNOWObject')]
         [Parameter(ParameterSetName='Query')]
         [switch]
+        #Matches attachments on the parent sys_id only, ignoring the table name of the piped object
         $DisregardSourceTable
     )
     
     begin {
-        $BaseURL = "https://$($script:SNOWAuth.instance).service-now.com/api/now/v1/attachment"      
+        $BaseURL = "api/now/v1/attachment"      
         $EnablePagination = $True
         
         if($OutputDestination -and -not $PassThru.IsPresent){
@@ -137,12 +151,13 @@ function Get-SNOWAttachment {
                 $EnablePagination = $False
             }
             'Parent'        {
-                $URI = "$BaseURL`?sysparm_query=table_sys_id=$Sys_ID"
+                $AttachmentQuery = "table_sys_id=$Sys_ID"
                 if(-not $DisregardSourceTable.IsPresent){
-                    $URI += "^table_name=$($SNOWObject.sys_class_name)"
+                    $AttachmentQuery += "^table_name=$($SNOWObject.sys_class_name)"
                 }
+                $URI = "$BaseURL`?sysparm_query=$([System.Uri]::EscapeDataString($AttachmentQuery))"
             }
-            'Query'         {$URI = "$BaseURL`?sysparm_query=$Query"}
+            'Query'         {$URI = "$BaseURL`?sysparm_query=$([System.Uri]::EscapeDataString($Query))"}
         }     
         
         if($Limit -and $Limit -le $PaginationAmount){
@@ -161,34 +176,41 @@ function Get-SNOWAttachment {
         }
 
 
-        try{
-            $Attachments = [System.Collections.ArrayList]@()
-            $Attachments =  if($EnablePagination){
-                                if($Limit){
-                                    For($Offset = 0; $Offset -lt $Limit; $Offset+=$PaginationAmount){
-                                        $Response = (Invoke-SNOWWebRequest -UseRestMethod -URI "$URI&sysparm_offset=$Offset" -Method GET).Result
-                                        [void]$Attachments.Add($Response)
+        #? Failures are written by Invoke-SNOWWebRequest (not caught and re-written, which would duplicate them in -ErrorVariable)
+        $WebError = $null
+        $Attachments = [System.Collections.ArrayList]@()
+        $Attachments =  if($EnablePagination){
+                                $Offset = 0
+                                Do{
+                                    $Response = Invoke-SNOWWebRequest -URI "$URI&sysparm_offset=$Offset" -Method GET -ErrorVariable WebError
+                                    if($WebError){ return }
+                                    $Page = @(($Response.Content | ConvertFrom-Json).Result)
+                                    if($Page.Count -gt 0){
+                                        $Attachments.AddRange($Page)
                                     }
-                                    @($Attachments | ForEach-Object {$_}) | Select-Object -first $Limit
+                                    $Offset += $PaginationAmount
+                                    #? Stop when there is no next link, the offset passes X-Total-Count or the limit has been reached
+                                    $TotalCount = 0
+                                    [void][int]::TryParse("$($Response.Headers.'X-Total-Count')", [ref]$TotalCount)
+                                    $MorePages = "$($Response.Headers.Link)" -like '*rel="next"*' -and
+                                                 ($TotalCount -eq 0 -or $Offset -lt $TotalCount) -and
+                                                 (-not $Limit -or $Attachments.Count -lt $Limit)
+                                }While($MorePages)
+                                #? Array slice rather than Select-Object -First, which adds a StopUpstreamCommandsException to -ErrorVariable on PS 5.1
+                                if($Limit -and $Attachments.Count -gt $Limit){
+                                    @($Attachments[0..($Limit - 1)])
                                 }else{
-                                    $Offset = 0
-                                    Do{
-                                        $Response = Invoke-SNOWWebRequest -URI "$URI&sysparm_offset=$Offset" -Method GET
-                                        [void]$Attachments.Add(($Response.content | ConvertFrom-Json).Result)
-                                        $Offset += $PaginationAmount
-                                    }While($Response.Headers.Link -like "*rel=`"next`"*")
-                                    @($Attachments | ForEach-Object {$_})
+                                    @($Attachments)
                                 }
                             }else{
                                 #? If this is a direct 'attachment' lookup, we already have the full attachment object, and PassThru is specified then we don't need to get the record again.
                                 if(-not ($PSCmdlet.ParameterSetName -eq 'SNOWObject' -and $LookupType -eq 'Attachment' -and $PassThru.IsPresent)){
-                                    (Invoke-SNOWWebRequest -UseRestMethod -URI $URI -Method GET).Result
+                                    (Invoke-SNOWWebRequest -UseRestMethod -URI $URI -Method GET -ErrorVariable WebError).Result
                                 }else{
                                     $SNOWObject
                                 }
                             }
-        }catch{
-            Write-Error "Unable to get attachment record/s. $($_.Exception.message)"
+        if($WebError){
             Return
         }
 
@@ -199,6 +221,8 @@ function Get-SNOWAttachment {
                 if(-not $OutputDestination){
                     $OutputDestination = $PWD
                 }
+                #? Download through the URL given to Set-SNOWAuth, download_link uses the instance host name which may differ (e.g custom domains)
+                $DownloadURI = "api/now/v1/attachment/$($Attachment.sys_id)/file"
                 $OutFilepath = if($OutputFilename){
                     Join-Path -Path $OutputDestination -ChildPath $OutputFilename
                 }else{
@@ -210,18 +234,30 @@ function Get-SNOWAttachment {
                 }
 
                 if($PSBoundParameters.OutputDestination -or $PSBoundParameters.OutputFilename){                    
-                    if(-not $Force.IsPresent){
-                        if(Test-Path $OutFilepath){
-                            $PSCmdlet.ShouldProcess($OutFilepath,'Overwrite existing file')
-                        }
+                    #? Skip existing files unless -Force is used or the overwrite is confirmed
+                    if(-not $Force.IsPresent -and (Test-Path $OutFilepath) -and -not $PSCmdlet.ShouldProcess($OutFilepath,'Overwrite existing file')){
+                        continue
+                    }
+                    Invoke-SNOWWebRequest -UseRestMethod -URI $DownloadURI -OutFile $OutFilepath -Method GET -ErrorVariable WebError
+                    if($WebError){
+                        continue
                     }
                     $Attachment | Add-Member -MemberType NoteProperty -Name 'output_filepath' -Value $OutFilepath -Force
-                    Invoke-SNOWWebRequest -UseRestMethod -URI $Attachment.download_link -OutFile $OutFilepath -Method GET
                     $Attachment
                 }else{
-                    $Attachment | Add-Member -MemberType NoteProperty -Name 'content' -Value (Invoke-SNOWWebRequest -UseRestMethod -URI $Attachment.download_link -Method GET) -Force
+                    #? Text content is returned as is, anything else as a byte array (Invoke-RestMethod decodes binary data as text which corrupts it)
+                    if($Attachment.content_type -match '^text/|json|xml'){
+                        $Content = Invoke-SNOWWebRequest -UseRestMethod -URI $DownloadURI -Method GET -ErrorVariable WebError
+                    }else{
+                        $Content = (Invoke-SNOWWebRequest -URI $DownloadURI -Method GET -ErrorVariable WebError).RawContentStream
+                        if($Content){ $Content = $Content.ToArray() }
+                    }
+                    if($WebError){
+                        continue
+                    }
+                    $Attachment | Add-Member -MemberType NoteProperty -Name 'content' -Value $Content -Force
                     $Attachment
-                }   
+                }
             }
         }
         

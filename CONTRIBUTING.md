@@ -14,7 +14,7 @@ All TableAPI functions have pester tests already, but any new functionality out 
 ```powershell
 ./Build.ps1 -Test        #PSScriptAnalyzer and the Pester unit tests (mocked, no instance needed)
 ./Build.ps1 -EndToEnd    #End-to-end tests against a live instance, see tests/E2E/PSSnow.E2E.Tests.ps1 for the PSSNOW_E2E_* environment variables
-./Build.ps1 -Wiki        #Builds the GitHub wiki pages from docs/ into ./wiki (the CI workflow publishes them on release, or run it by hand with the wiki box ticked)
+./Build.ps1 -Wiki        #Builds the GitHub wiki pages from docs/ into ./wiki (the CI workflow publishes them on release, or when a pushed commit message contains [wiki])
 ```
 
 The end-to-end tests create and remove their own records (named with a random `PSSnowE2E<number>` tag), so run them against a developer instance as an admin. They are worth running on both PowerShell 7 and Windows PowerShell 5.1 before a release.

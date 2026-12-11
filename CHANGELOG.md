@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-11
+### Added
+- New-SNOWApprover adds an approver to a request, requested item, catalog task, change request or standard change proposal ([#26](https://github.com/insomniacc/PSSnow/issues/26)). `-sysapproval` is required, and with `-PassThru` it warns when ServiceNow does not save the approver (other task types)
+- Remove-SNOWApprover
+- UserGuide: Approvals section (adding approvers, approving, rejecting or changing a decision, and reassigning by removing and adding an approval)
+
+### Changed
+- Set-SNOWApprover help: examples for approving, rejecting and changing a decision, parameter descriptions, and how to reassign an approval (the approver of an existing approval cannot be changed)
+- Function documentation brought up to date with the comment based help (Get-SNOWSCCart, Invoke-SNOWWebRequest, Invoke-SNOWRestMethod, Undo-SNOWCICDUpdateSet)
+
 ## [2.0.0] - 2026-12-11
 ### Breaking changes
 - Errors are non-terminating (the module no longer sets `$ErrorActionPreference = "Stop"`), so one failed record no longer stops a pipeline and nothing is returned for it. Use `-ErrorAction Stop` to stop on the first error. Scripts that call `Invoke-SNOWWebRequest` directly in try/catch need `-ErrorAction Stop` for the catch block to run

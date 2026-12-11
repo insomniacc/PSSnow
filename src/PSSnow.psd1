@@ -12,7 +12,7 @@
 RootModule = 'PSSnow.psm1'
 
 # Version number of this module.
-ModuleVersion = '2.0.0'
+ModuleVersion = '2.0.1'
 
 # Supported PSEditions
 CompatiblePSEditions = 'Desktop', 'Core'
@@ -86,7 +86,7 @@ FunctionsToExport = 'Add-SNOWChangeCI', 'Enable-SNOWCICDPlugin', 'Get-SNOWApprov
                'Import-SNOWCICDApp', 'Install-SNOWCICDApp', 'Install-SNOWCICDBatch',
                'Install-SNOWCICDUpdateSet', 'Invoke-SNOWBatch', 'Invoke-SNOWIdentifyReconcile',
                'Invoke-SNOWRestMethod', 'Invoke-SNOWSCCart', 'Invoke-SNOWSCOrderGuide',
-               'Invoke-SNOWSCRecordProducer', 'Invoke-SNOWWebRequest', 'New-SNOWAttachment',
+               'Invoke-SNOWSCRecordProducer', 'Invoke-SNOWWebRequest', 'New-SNOWApprover', 'New-SNOWAttachment',
                'New-SNOWAttachmentAttribute', 'New-SNOWChange', 'New-SNOWChangeRequest',
                'New-SNOWChangeTask', 'New-SNOWCICDUpdateSet', 'New-SNOWCMDBCI', 'New-SNOWCMDBInstance',
                'New-SNOWCMDBRelation', 'New-SNOWDepartment', 'New-SNOWImport', 'New-SNOWIncident',
@@ -94,7 +94,7 @@ FunctionsToExport = 'Add-SNOWChangeCI', 'Enable-SNOWCICDPlugin', 'Get-SNOWApprov
                'New-SNOWSCOrder', 'New-SNOWSCRequest', 'New-SNOWSCRequestedItem', 'New-SNOWSCTask',
                'New-SNOWSCWishlistItem', 'New-SNOWTask', 'New-SNOWUser', 'New-SNOWUserGroup',
                'New-SNOWUserGroupMember', 'Publish-SNOWCICDApp', 'Receive-SNOWCICDUpdateSet',
-               'Remove-SNOWAttachment', 'Remove-SNOWAttachmentAttribute', 'Remove-SNOWChange',
+               'Remove-SNOWApprover', 'Remove-SNOWAttachment', 'Remove-SNOWAttachmentAttribute', 'Remove-SNOWChange',
                'Remove-SNOWChangeTask', 'Remove-SNOWCMDBRelation', 'Remove-SNOWDepartment',
                'Remove-SNOWLocation', 'Remove-SNOWObject', 'Remove-SNOWSCCartItem', 'Remove-SNOWUserGroup',
                'Remove-SNOWUserGroupMember', 'Rename-SNOWAttachment', 'Send-SNOWEmail',

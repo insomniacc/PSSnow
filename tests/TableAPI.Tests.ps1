@@ -227,6 +227,49 @@ InModuleScope $ProjectName {
         }
     }
 
+    Describe "New-SNOWApprover" {
+        BeforeAll {
+            $TaskID = 'cfce22d247e56110d3e5fa8bd36d4355'
+            $UserID = '62826bf03710200044e0bfc8bcbe5df1'
+        }
+
+        It "Should write an error and send nothing without -sysapproval" {
+            Mock -CommandName Invoke-SNOWWebRequest -MockWith { }
+            New-SNOWApprover -approver $UserID -state requested -ErrorVariable ApproverError -ErrorAction SilentlyContinue
+            @($ApproverError).Count | Should -Be 1
+            $ApproverError[0].FullyQualifiedErrorId | Should -Be 'SNOWApproverNoTask,New-SNOWApprover'
+            Should -Invoke -CommandName Invoke-SNOWWebRequest -Times 0 -Exactly
+        }
+
+        It "Should accept sysapproval in -Properties" {
+            Mock -CommandName Invoke-SNOWWebRequest -MockWith { [PSCustomObject]@{ result = [PSCustomObject]@{ sys_id = 'a1'; sysapproval = @{ value = $TaskID }; approver = @{ value = $UserID } } } }
+            New-SNOWApprover -Properties @{ sysapproval = $TaskID; approver = $UserID } -ErrorVariable ApproverError
+            $ApproverError | Should -BeNullOrEmpty
+            Should -Invoke -CommandName Invoke-SNOWWebRequest -Times 1 -Exactly -ParameterFilter { $Method -eq 'POST' -and $URI -like '*sysapproval_approver*' -and $Body -like "*$TaskID*" }
+        }
+
+        It "Should warn when ServiceNow does not save sysapproval and approver" {
+            Mock -CommandName Invoke-SNOWWebRequest -MockWith { [PSCustomObject]@{ result = [PSCustomObject]@{ sys_id = 'a1'; sysapproval = ''; approver = '' } } }
+            $Output = New-SNOWApprover -sysapproval $TaskID -approver $UserID -PassThru -WarningVariable ApproverWarning -WarningAction SilentlyContinue
+            $Output.sys_id | Should -Be 'a1'
+            @($ApproverWarning).Count | Should -Be 1
+            "$ApproverWarning" | Should -BeLike "*did not save sysapproval and approver on approval a1*"
+        }
+
+        It "Should not warn when the fields were saved" {
+            Mock -CommandName Invoke-SNOWWebRequest -MockWith { [PSCustomObject]@{ result = [PSCustomObject]@{ sys_id = 'a1'; sysapproval = [PSCustomObject]@{ value = $TaskID }; approver = [PSCustomObject]@{ value = $UserID } } } }
+            New-SNOWApprover -sysapproval $TaskID -approver $UserID -PassThru -WarningVariable ApproverWarning -WarningAction SilentlyContinue | Out-Null
+            $ApproverWarning | Should -BeNullOrEmpty
+        }
+
+        It "Should not warn for a batch request" {
+            Mock -CommandName Invoke-SNOWWebRequest -MockWith { }
+            $Output = New-SNOWApprover -sysapproval $TaskID -approver $UserID -AsBatchRequest -WarningVariable ApproverWarning -WarningAction SilentlyContinue
+            $Output | Should -BeOfType Hashtable
+            $ApproverWarning | Should -BeNullOrEmpty
+        }
+    }
+
     Describe "<CommandName>" -ForEach $TemplateCommands {
         BeforeAll {
             Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter { $Method -in 'GET','PATCH','POST' } -MockWith { $WebRequestResponse }
@@ -329,6 +372,8 @@ InModuleScope $ProjectName {
             $Command = Get-Command -Name $CommandName
 
             Mock -CommandName Invoke-SNOWWebRequest -ParameterFilter { $Method -eq 'POST' -and $UseRestMethod.IsPresent } -MockWith { $RestMethodResponse }
+            #New-SNOWApprover requires the task being approved
+            $Properties = if($CommandName -eq 'New-SNOWApprover'){ "@{'key'='value';'sysapproval'='cfce22d247e56110d3e5fa8bd36d4355'} -WarningAction SilentlyContinue" }else{ "@{'key'='value'}" }
         }
 
         It "Should inherit parameters from New-SNOWObject" {
@@ -340,7 +385,7 @@ InModuleScope $ProjectName {
         }
 
         It "Should return output when creating a record with -PassThru" {
-            $Scriptblock = [Scriptblock]::Create("$CommandName -Properties @{'key'='value'} -PassThru $Table")
+            $Scriptblock = [Scriptblock]::Create("$CommandName -Properties $Properties -PassThru $Table")
             $Output = $Scriptblock.Invoke() 
             $Output | Should -Not -BeNullOrEmpty
             $Output | Should -BeOfType PSCustomObject
@@ -349,7 +394,7 @@ InModuleScope $ProjectName {
 
         It "Should return output when creating a record with -AsBatchRequest" {
             $ExpectedKeys = @('id','exclude_response_headers','method','body','url','headers') | Sort-Object
-            $Scriptblock = [Scriptblock]::Create("$CommandName -Properties @{'key'='value'} -AsBatchRequest $Table")
+            $Scriptblock = [Scriptblock]::Create("$CommandName -Properties $Properties -AsBatchRequest $Table")
             $Output = $Scriptblock.Invoke() 
             $Output | Should -Not -BeNullOrEmpty
             $Output | Should -BeOfType Hashtable
@@ -357,7 +402,7 @@ InModuleScope $ProjectName {
         }
 
         It "Should not return output when creating a record without -PassThru" {
-            $Scriptblock = [Scriptblock]::Create("$CommandName -Properties @{'key'='value'} $Table")
+            $Scriptblock = [Scriptblock]::Create("$CommandName -Properties $Properties $Table")
             $Output = $Scriptblock.Invoke()
             $Output | Should -BeNullOrEmpty
         }

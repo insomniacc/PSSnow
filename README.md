@@ -4,9 +4,13 @@
 [![PSSnow](https://img.shields.io/powershellgallery/v/PSSnow.svg?style=flat-square&label=PowerShell%20Gallery)](https://www.powershellgallery.com/packages/PSSnow/)
 ![powershell gallery](https://img.shields.io/powershellgallery/dt/PSSnow)
 [![License](https://img.shields.io/badge/license-GPL&ndash;3.0-blue.svg)](https://github.com/insomniacc/PSSnow/blob/main/LICENSE) 
-<img src="https://img.shields.io/badge/supports ps-5.1-blue.svg"></img>
-<img src="https://img.shields.io/badge/supports ps-core-blue.svg"></img>
 <a href="https://www.buymeacoffee.com/insomniacc"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" height="20px"></a>
+
+![Windows](https://img.shields.io/badge/Windows-0078D6?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTF2MTFIMHpNMTMgMGgxMXYxMUgxM3pNMCAxM2gxMXYxMUgwek0xMyAxM2gxMXYxMUgxM3oiLz48L3N2Zz4=)
+![Linux](https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black)
+![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white)
+![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-5391FE?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyLjUiIGQ9Ik0zIDVsNyA3LTcgN00xMiAxOWg5Ii8%2BPC9zdmc%2B)
+![PowerShell 7+](https://img.shields.io/badge/PowerShell-7%2B-5391FE?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyLjUiIGQ9Ik0zIDVsNyA3LTcgN00xMiAxOWg5Ii8%2BPC9zdmc%2B)
  
 ## Summary
 A PowerShell module for interacting with the various ServiceNow REST APIs.  

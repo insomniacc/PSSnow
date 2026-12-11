@@ -1,4 +1,5 @@
 .vscode
 .VSCodeCounter
 TestResults.xml
-devtest.ps1wiki/
+devtest.ps1
+wiki/

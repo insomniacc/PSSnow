@@ -50,7 +50,7 @@ Sets the value of business_purpose on RITM00100001 to 'Hello World'
 ## PARAMETERS
 
 ### -Sys_Id
-{{ Fill Sys_Id Description }}
+The sys_id of the RITM
 
 ```yaml
 Type: System.String
@@ -65,7 +65,7 @@ Accept wildcard characters: False
 ```
 
 ### -Number
-{{ Fill Number Description }}
+The RITM number, e.g RITM0010001
 
 ```yaml
 Type: System.String
@@ -80,7 +80,7 @@ Accept wildcard characters: False
 ```
 
 ### -Name
-{{ Fill Name Description }}
+The variable name
 
 ```yaml
 Type: System.String
@@ -95,7 +95,7 @@ Accept wildcard characters: False
 ```
 
 ### -Value
-{{ Fill Value Description }}
+The new value
 
 ```yaml
 Type: System.String
@@ -141,7 +141,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -166,6 +166,5 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWRITMVariable.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWRITMVariable.md)
-
+[https://github.com/insomniacc/PSSnow/wiki/Set-SNOWRITMVariable](https://github.com/insomniacc/PSSnow/wiki/Set-SNOWRITMVariable)
 

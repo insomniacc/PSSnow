@@ -34,7 +34,7 @@ Returns a single record from sysapproval_approver
 ## PARAMETERS
 
 ### -approval_source
-{{ Fill approval_source Description }}
+Returns records where the 'approval_source' field matches this value.
 
 ```yaml
 Type: System.String
@@ -49,7 +49,7 @@ Accept wildcard characters: False
 ```
 
 ### -approver
-{{ Fill approver Description }}
+Returns records where the 'approver' field matches this value.
 
 ```yaml
 Type: System.String
@@ -64,7 +64,7 @@ Accept wildcard characters: False
 ```
 
 ### -document_id
-{{ Fill document_id Description }}
+Returns records where the 'document_id' field matches this value.
 
 ```yaml
 Type: System.String
@@ -79,7 +79,7 @@ Accept wildcard characters: False
 ```
 
 ### -group
-{{ Fill group Description }}
+Returns records where the 'group' field matches this value.
 
 ```yaml
 Type: System.String
@@ -94,7 +94,7 @@ Accept wildcard characters: False
 ```
 
 ### -source_table
-{{ Fill source_table Description }}
+Returns records where the 'source_table' field matches this value.
 
 ```yaml
 Type: System.String
@@ -109,7 +109,7 @@ Accept wildcard characters: False
 ```
 
 ### -state
-{{ Fill state Description }}
+Returns records where the 'state' field matches this value.
 
 ```yaml
 Type: System.String
@@ -124,7 +124,7 @@ Accept wildcard characters: False
 ```
 
 ### -sysapproval
-{{ Fill sysapproval Description }}
+Returns records where the 'sysapproval' field matches this value.
 
 ```yaml
 Type: System.String
@@ -139,7 +139,7 @@ Accept wildcard characters: False
 ```
 
 ### -DisplayValue
-{{ Fill DisplayValue Description }}
+The query returns either the display value, the actual value in the database, or both.
 
 ```yaml
 Type: System.String
@@ -154,7 +154,7 @@ Accept wildcard characters: False
 ```
 
 ### -ExcludeReferenceLinks
-{{ Fill ExcludeReferenceLinks Description }}
+Removes http links from reference fields
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -169,7 +169,7 @@ Accept wildcard characters: False
 ```
 
 ### -Fields
-{{ Fill Fields Description }}
+Which fields should be returned
 
 ```yaml
 Type: System.Array
@@ -184,7 +184,7 @@ Accept wildcard characters: False
 ```
 
 ### -Limit
-{{ Fill Limit Description }}
+Maximum number of records to return
 
 ```yaml
 Type: System.Int32
@@ -199,7 +199,7 @@ Accept wildcard characters: False
 ```
 
 ### -Offset
-{{ Fill Offset Description }}
+Number of records to skip, disables automatic pagination
 
 ```yaml
 Type: System.Int32
@@ -214,7 +214,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -229,7 +229,7 @@ Accept wildcard characters: False
 ```
 
 ### -Query
-{{ Fill Query Description }}
+Can be copied directly from the snow web gui
 
 ```yaml
 Type: System.String
@@ -244,7 +244,7 @@ Accept wildcard characters: False
 ```
 
 ### -RestrictDomain
-{{ Fill RestrictDomain Description }}
+Includes records from domains the logged in user is not configured to access (sysparm_query_no_domain). Only available to system administrators or the query_no_domain_table_api role.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -259,7 +259,7 @@ Accept wildcard characters: False
 ```
 
 ### -Sys_ID
-{{ Fill Sys_ID Description }}
+The sys_id of a record to return directly
 
 ```yaml
 Type: System.String
@@ -274,7 +274,7 @@ Accept wildcard characters: False
 ```
 
 ### -SysParmView
-{{ Fill SysParmView Description }}
+UI view for which to render the data. Determines the fields returned in the response.
 
 ```yaml
 Type: System.String
@@ -301,8 +301,7 @@ Uses Get-SNOWObject as a template function.
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWApprover.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWApprover.md)
+[https://github.com/insomniacc/PSSnow/wiki/Get-SNOWApprover](https://github.com/insomniacc/PSSnow/wiki/Get-SNOWApprover)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

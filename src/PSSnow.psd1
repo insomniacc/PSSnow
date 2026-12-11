@@ -12,7 +12,7 @@
 RootModule = 'PSSnow.psm1'
 
 # Version number of this module.
-ModuleVersion = '1.3.2'
+ModuleVersion = '2.0.0'
 
 # Supported PSEditions
 CompatiblePSEditions = 'Desktop', 'Core'
@@ -54,7 +54,7 @@ PowerShellVersion = '5.1'
 # RequiredModules = @()
 
 # Assemblies that must be loaded prior to importing this module
-RequiredAssemblies = 'System.Web'
+# RequiredAssemblies = @()
 
 # Script files (.ps1) that are run in the caller's environment prior to importing this module.
 # ScriptsToProcess = @()
@@ -69,36 +69,56 @@ RequiredAssemblies = 'System.Web'
 # NestedModules = @()
 
 # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
-FunctionsToExport = 'Set-SNOWAuth', 'Get-SNOWObject', 'Get-SNOWUser', 'Remove-SNOWObject', 
-               'Set-SNOWObject', 'Set-SNOWUser', 'New-SNOWObject', 'New-SNOWUser', 
-               'Invoke-SNOWBatch', 'Set-SNOWUserPhoto', 'Get-SNOWStatistic', 
-               'New-SNOWAttachment', 'Get-SNOWAttachment', 'Remove-SNOWAttachment', 
-               'Get-SNOWSCRequestedItem', 'Get-SNOWSCRequest', 'Get-SNOWSCTask', 
-               'Get-SNOWIncident', 'Get-SNOWApprover', 'Get-SNOWChangeRequest', 
-               'Set-SNOWApprover', 'Set-SNOWIncident', 'New-SNOWIncident', 
-               'Set-SNOWSCRequest', 'New-SNOWSCRequest', 'Set-SNOWSCRequestedItem', 
-               'New-SNOWSCRequestedItem', 'New-SNOWSCTask', 'Set-SNOWSCTask', 
-               'Set-SNOWChangeRequest', 'New-SNOWChangeRequest', 'New-SNOWTask', 
-               'Set-SNOWTask', 'Get-SNOWTask', 'Get-SNOWRITMVariableSet', 
-               'New-SNOWImport', 'New-SNOWSCCartItem', 'Invoke-SNOWSCCart', 
-               'Get-SNOWSCCart', 'Get-SNOWAuth', 'Set-SNOWRITMVariable', 
-               'Get-SNOWApprovalGroup', 'Get-SNOWUserGroup', 'Set-SNOWUserGroup', 
-               'New-SNOWUserGroup', 'Set-SNOWApprovalGroup', 'Get-SNOWDepartment', 
-               'New-SNOWDepartment', 'Set-SNOWDepartment', 'Get-SNOWSCItem', 
-               'Get-SNOWLocation', 'Set-SNOWLocation', 'New-SNOWLocation', 
-               'Get-SNOWCMDBCI', 'Set-SNOWCMDBCI', 'Get-SNOWSCOrderGuide', 
-               'New-SNOWCMDBCI', 'Remove-SNOWLocation', 'Remove-SNOWDepartment', 
-               'Remove-SNOWUserGroup', 'Invoke-SNOWRestMethod', 
-               'Invoke-SNOWWebRequest'
+FunctionsToExport = 'Add-SNOWChangeCI', 'Enable-SNOWCICDPlugin', 'Get-SNOWApprovalGroup', 'Get-SNOWApprover',
+               'Get-SNOWAttachment', 'Get-SNOWAttachmentAttribute', 'Get-SNOWAuth', 'Get-SNOWChange',
+               'Get-SNOWChangeCI', 'Get-SNOWChangeConflict', 'Get-SNOWChangeModel', 'Get-SNOWChangeRequest',
+               'Get-SNOWChangeSchedule', 'Get-SNOWChangeState', 'Get-SNOWChangeTask', 'Get-SNOWChangeWorker',
+               'Get-SNOWCICDBatchResult', 'Get-SNOWCICDProgress', 'Get-SNOWCICDTestSuiteResult',
+               'Get-SNOWCMDBCI', 'Get-SNOWCMDBInstance', 'Get-SNOWCMDBMeta', 'Get-SNOWDepartment',
+               'Get-SNOWEmail', 'Get-SNOWImport', 'Get-SNOWIncident', 'Get-SNOWKnowledgeArticle',
+               'Get-SNOWKnowledgeArticleAttachment', 'Get-SNOWLocation', 'Get-SNOWObject', 'Get-SNOWProblem',
+               'Get-SNOWRITMVariableSet', 'Get-SNOWSCCart', 'Get-SNOWSCCatalog', 'Get-SNOWSCCatalogItem',
+               'Get-SNOWSCCategory', 'Get-SNOWSCDeliveryAddress', 'Get-SNOWSCInvalidDelegatedUser',
+               'Get-SNOWSCItem', 'Get-SNOWSCOrderGuide', 'Get-SNOWSCOrderGuideItem', 'Get-SNOWSCRequest',
+               'Get-SNOWSCRequestedItem', 'Get-SNOWSCTask', 'Get-SNOWSCVariableDisplayValue',
+               'Get-SNOWSCWishlist', 'Get-SNOWStandardChangeTemplate', 'Get-SNOWStatistic', 'Get-SNOWTask',
+               'Get-SNOWUser', 'Get-SNOWUserGroup', 'Get-SNOWUserGroupMember', 'Get-SNOWUserRoleInheritance',
+               'Import-SNOWCICDApp', 'Install-SNOWCICDApp', 'Install-SNOWCICDBatch',
+               'Install-SNOWCICDUpdateSet', 'Invoke-SNOWBatch', 'Invoke-SNOWIdentifyReconcile',
+               'Invoke-SNOWRestMethod', 'Invoke-SNOWSCCart', 'Invoke-SNOWSCOrderGuide',
+               'Invoke-SNOWSCRecordProducer', 'Invoke-SNOWWebRequest', 'New-SNOWAttachment',
+               'New-SNOWAttachmentAttribute', 'New-SNOWChange', 'New-SNOWChangeRequest',
+               'New-SNOWChangeTask', 'New-SNOWCICDUpdateSet', 'New-SNOWCMDBCI', 'New-SNOWCMDBInstance',
+               'New-SNOWCMDBRelation', 'New-SNOWDepartment', 'New-SNOWImport', 'New-SNOWIncident',
+               'New-SNOWLocation', 'New-SNOWObject', 'New-SNOWProblem', 'New-SNOWSCCartItem',
+               'New-SNOWSCOrder', 'New-SNOWSCRequest', 'New-SNOWSCRequestedItem', 'New-SNOWSCTask',
+               'New-SNOWSCWishlistItem', 'New-SNOWTask', 'New-SNOWUser', 'New-SNOWUserGroup',
+               'New-SNOWUserGroupMember', 'Publish-SNOWCICDApp', 'Receive-SNOWCICDUpdateSet',
+               'Remove-SNOWAttachment', 'Remove-SNOWAttachmentAttribute', 'Remove-SNOWChange',
+               'Remove-SNOWChangeTask', 'Remove-SNOWCMDBRelation', 'Remove-SNOWDepartment',
+               'Remove-SNOWLocation', 'Remove-SNOWObject', 'Remove-SNOWSCCartItem', 'Remove-SNOWUserGroup',
+               'Remove-SNOWUserGroupMember', 'Rename-SNOWAttachment', 'Send-SNOWEmail',
+               'Set-SNOWApprovalGroup', 'Set-SNOWApprover', 'Set-SNOWAttachmentAttribute', 'Set-SNOWAuth',
+               'Set-SNOWChange', 'Set-SNOWChangeApproval', 'Set-SNOWChangeRequest', 'Set-SNOWChangeSchedule',
+               'Set-SNOWChangeTask', 'Set-SNOWCMDBCI', 'Set-SNOWCMDBInstance', 'Set-SNOWDepartment',
+               'Set-SNOWIncident', 'Set-SNOWLocation', 'Set-SNOWObject', 'Set-SNOWPagination',
+               'Set-SNOWProblem', 'Set-SNOWRITMVariable', 'Set-SNOWSCCartItem', 'Set-SNOWSCRequest',
+               'Set-SNOWSCRequestedItem', 'Set-SNOWSCTask', 'Set-SNOWTask', 'Set-SNOWUser',
+               'Set-SNOWUserGroup', 'Set-SNOWUserPhoto', 'Start-SNOWChangeConflictCheck',
+               'Start-SNOWCICDInstanceScan', 'Start-SNOWCICDTestSuite', 'Stop-SNOWChangeConflictCheck',
+               'Sync-SNOWCICDSourceControl', 'Test-SNOWCICDUpdateSet', 'Test-SNOWSCItemDelegation',
+               'Undo-SNOWCICDApp', 'Undo-SNOWCICDBatch', 'Undo-SNOWCICDPlugin', 'Undo-SNOWCICDUpdateSet',
+               'Update-SNOWChangeImpactedService', 'Update-SNOWChangeRisk'
 
 # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.
 CmdletsToExport = @()
 
 # Variables to export from this module
-VariablesToExport = '*'
+VariablesToExport = @()
 
 # Aliases to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no aliases to export.
-AliasesToExport = 'Get-SNOWRITM'
+AliasesToExport = 'Get-SNOWRITM', 'Get-SNOWSCRequestedItemVariable', 
+               'Get-SNOWSCRequestedItemVariableSet', 'Set-SNOWSCRequestedItemVariable'
 
 # DSC resources to export from this module
 # DscResourcesToExport = @()
@@ -115,10 +135,10 @@ PrivateData = @{
     PSData = @{
 
         # Tags applied to this module. These help with module discovery in online galleries.
-        Tags = 'ServiceNow','PSModule'
+        Tags = 'ServiceNow','PSModule','SNOW','ITSM','CMDB','REST'
 
         # A URL to the license for this module.
-        LicenseUri = 'https://github.com/insomniacc/PSSnow/blob/master/LICENSE'
+        LicenseUri = 'https://github.com/insomniacc/PSSnow/blob/main/LICENSE'
 
         # A URL to the main website for this project.
         ProjectUri = 'https://github.com/insomniacc/PSSnow'

@@ -52,7 +52,7 @@ Accept wildcard characters: False
 ```
 
 ### -file_name
-{{ Fill file_name Description }}
+Used for confirmation messages when piping attachment records
 
 ```yaml
 Type: System.String
@@ -98,7 +98,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -123,8 +123,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Remove-SNOWAttachment.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Remove-SNOWAttachment.md)
+[https://github.com/insomniacc/PSSnow/wiki/Remove-SNOWAttachment](https://github.com/insomniacc/PSSnow/wiki/Remove-SNOWAttachment)
 
 [https://docs.servicenow.com/csh?topicname=c_AttachmentAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_AttachmentAPI.html&version=latest)
-
 

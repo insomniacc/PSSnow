@@ -7,7 +7,7 @@ function New-SNOWAttachment {
     .NOTES
         System limitations on uploaded files, such as maximum file size and allowed attachment types are configured within ServiceNow. Default max file size is 1024MB.
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWAttachment.md
+        https://github.com/insomniacc/PSSnow/wiki/New-SNOWAttachment
     .LINK
         https://docs.servicenow.com/csh?topicname=c_AttachmentAPI.html&version=latest
     .EXAMPLE
@@ -31,6 +31,7 @@ function New-SNOWAttachment {
             }
         })]
         [System.IO.FileInfo]
+        #Path to the file to upload
         $File,
         [Parameter(Mandatory, ValueFromPipelineByPropertyName)]
         [ValidateScript({ $_ | Confirm-SysID -ValidateScript })]
@@ -55,11 +56,12 @@ function New-SNOWAttachment {
         $AttachedFilename,
         [Parameter(DontShow)]
         [switch]
+        #Returns the request for Invoke-SNOWBatch instead of making the call
         $AsBatchRequest
     )
     
     begin {
-        $BaseURL = "https://$($script:SNOWAuth.instance).service-now.com/api/now/v1/attachment/file"
+        $BaseURL = "api/now/v1/attachment/file"
         $RestMethod = 'POST'
     }
     
@@ -69,7 +71,14 @@ function New-SNOWAttachment {
         }else{
             $Filename = $File.Name
         }
-        $URI = "$BaseURL`?file_name=$Filename&table_name=$Sys_Class_Name&table_sys_id=$Sys_ID"
+        $URI = ConvertTo-QueryString -BaseURL $BaseURL -QueryParameters ([ordered]@{
+            file_name    = $Filename
+            table_name   = $Sys_Class_Name
+            table_sys_id = $Sys_ID
+        })
+
+        #? Resolve the path in PowerShell, .NET resolves relative paths from the process directory which can differ from the current location
+        $FilePath = if($File.PSPath){ Convert-Path -LiteralPath $File.PSPath }else{ $PSCmdlet.GetUnresolvedProviderPathFromPSPath($File.ToString()) }
 
         try{
             if($PSVersionTable.PSEdition -eq "Core"){
@@ -156,34 +165,18 @@ function New-SNOWAttachment {
                     default {"application/octet-stream"}
                 }
             }else{
-                $MimeType = [System.Web.MimeMapping]::GetMimeMapping($File)
+                #? System.Web is only available (and needed) in Windows PowerShell, so it is loaded here rather than in the manifest
+                Add-Type -AssemblyName System.Web
+                $MimeType = [System.Web.MimeMapping]::GetMimeMapping($FilePath)
             }
         }catch{
             $MimeType = "application/octet-stream"
         }
         
-        $Body = [System.IO.File]::ReadAllBytes($File)
-        
-        if($AsBatchRequest.IsPresent){
-            if($URI -match "(?<=service-now.com).*"){
-                return @{
-                    id                       = (new-guid).guid
-                    url                      = $Matches[0]
-                    method                   = $RestMethod
-                    headers                  = @(
-                                                    @{  
-                                                        'name'  = 'Content-Type'
-                                                        'value' = $MimeType
-                                                    },
-                                                    @{ 
-                                                        'name'  = 'Accept'
-                                                        'value' = 'application/json'
-                                                    }
-                                                )
-                    exclude_response_headers = $False
-                    body                     = [convert]::ToBase64String($Body)
-                }
-            }
+        $Body = [System.IO.File]::ReadAllBytes($FilePath)
+
+        if($AsBatchRequest.IsPresent -or $script:SNOWBatchMode){
+            return (ConvertTo-BatchRequest -URI $URI -Method $RestMethod -Body $Body -ContentType $MimeType)
         }
         
         if($PSCmdlet.ShouldProcess($URI,$RestMethod)){

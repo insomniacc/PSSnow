@@ -8,12 +8,12 @@ function Invoke-SNOWRestMethod {
     .NOTES
         !This function is deprecated and has been left in for backward compatibility. Please use Invoke-SNOWWebRequest instead.
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Invoke-SNOWRestMethod.md
+        https://github.com/insomniacc/PSSnow/wiki/Invoke-SNOWRestMethod
     .EXAMPLE
         $Response = Invoke-SNOWRestMethod -uri "api/now/v2/table/sys_user?sysparm_limit=1"
     .EXAMPLE
         $Body = @{first_name="john";last_name="smith"} | ConvertTo-json
-        $Headers = @{"Content-Type"="Application/Json"}
+        $Headers = @{"Content-Type"="application/json"}
         $Response = Invoke-SNOWRestMethod -uri "api/now/v2/table/sys_user" -Method "POST" -Body $Body -Headers $Headers
     #>    
 
@@ -21,6 +21,7 @@ function Invoke-SNOWRestMethod {
     param (
         [Parameter(Mandatory)]
         [string]
+        #An absolute URI or one relative to the instance, e.g api/now/v2/table/incident
         $Uri,
         [Parameter()]
         [ValidateSet(
@@ -36,12 +37,15 @@ function Invoke-SNOWRestMethod {
             'DELETE'
         )]
         [string]
+        #The HTTP method
         $Method,
         [Parameter()]
         [object]
+        #The request body
         $Body,
         [Parameter()]
         [Hashtable]
+        #Additional request headers (authentication is added automatically)
         $Headers   
     )
 

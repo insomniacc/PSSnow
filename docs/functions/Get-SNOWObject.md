@@ -38,7 +38,7 @@ Returns a single user from the sys_user table
 ## PARAMETERS
 
 ### -Table
-{{ Fill Table Description }}
+The table name, e.g incident
 
 ```yaml
 Type: System.String
@@ -53,7 +53,7 @@ Accept wildcard characters: False
 ```
 
 ### -Sys_ID
-{{ Fill Sys_ID Description }}
+The sys_id of a record to return directly
 
 ```yaml
 Type: System.String
@@ -128,7 +128,7 @@ Accept wildcard characters: False
 ```
 
 ### -Offset
-{{ Fill Offset Description }}
+Number of records to skip, disables automatic pagination
 
 ```yaml
 Type: System.Int32
@@ -143,7 +143,7 @@ Accept wildcard characters: False
 ```
 
 ### -Limit
-{{ Fill Limit Description }}
+Maximum number of records to return
 
 ```yaml
 Type: System.Int32
@@ -158,8 +158,8 @@ Accept wildcard characters: False
 ```
 
 ### -RestrictDomain
-Restricts the record search to only the domains for the logged in user.
-Only available to system administrators or query_no_domain_table_api role.
+Includes records from domains the logged in user is not configured to access (sysparm_query_no_domain).
+Only available to system administrators or the query_no_domain_table_api role.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -190,7 +190,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -218,8 +218,7 @@ Queries can be copied directly from SNOW by right clicking on the end of the que
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWObject.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWObject.md)
+[https://github.com/insomniacc/PSSnow/wiki/Get-SNOWObject](https://github.com/insomniacc/PSSnow/wiki/Get-SNOWObject)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

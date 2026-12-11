@@ -5,7 +5,7 @@ function Remove-SNOWAttachment {
     .DESCRIPTION
         Deletes an attachment from servicenow.
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Remove-SNOWAttachment.md
+        https://github.com/insomniacc/PSSnow/wiki/Remove-SNOWAttachment
     .LINK
         https://docs.servicenow.com/csh?topicname=c_AttachmentAPI.html&version=latest
     .EXAMPLE
@@ -25,20 +25,17 @@ function Remove-SNOWAttachment {
         $Sys_ID,
         [Parameter(ValueFromPipelineByPropertyName)]
         [string]
+        #Used for confirmation messages when piping attachment records
         $file_name
     )
     
     begin {
-        $BaseURL = "https://$($script:SNOWAuth.instance).service-now.com/api/now/v1/attachment/"
+        $BaseURL = "api/now/v1/attachment/"
     }
     
     process {
-        try{
-            if($PSCmdlet.ShouldProcess($file_name,'DELETE')){
-                Invoke-SNOWWebRequest -UseRestMethod -URI "$BaseURL$Sys_ID" -Method "DELETE"
-            }
-        }catch{
-            Write-Error "$($_.Exception.Message) [$BaseURL$Sys_ID]"
+        if($PSCmdlet.ShouldProcess($file_name,'DELETE')){
+            Invoke-SNOWWebRequest -UseRestMethod -URI "$BaseURL$Sys_ID" -Method "DELETE"
         }
     }
 }

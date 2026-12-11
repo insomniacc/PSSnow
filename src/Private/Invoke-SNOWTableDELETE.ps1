@@ -11,7 +11,7 @@ function Invoke-SNOWTableDELETE {
     
     BEGIN {
         $Parameters = Format-Hashtable -Hashtable $Parameters -KeysToLowerCase
-        $BaseURL = "https://$($script:SNOWAuth.instance).service-now.com/api/now/v2/table/$Table/"
+        $BaseURL = "api/now/v2/table/$Table/"
     }
     
     PROCESS {
@@ -22,12 +22,12 @@ function Invoke-SNOWTableDELETE {
             $URI = "$URI`?sysparm_query_no_domain=$($Parameters.RestrictDomain.ToString().ToLower())"
         }
         
-        try{
-            if($PSCmdlet.ShouldProcess($URI,'DELETE')){
-                Invoke-SNOWWebRequest -UseRestMethod -Method "DELETE" -URI $URI
-            }
-        }catch{
-            Write-Error "$($_.Exception.Message) [$URI]"
+        if($Parameters.asbatchrequest.IsPresent -or $script:SNOWBatchMode){
+            return (ConvertTo-BatchRequest -URI $URI -Method 'DELETE' -ExcludeResponseHeaders)
+        }
+
+        if($PSCmdlet.ShouldProcess($URI,'DELETE')){
+            Invoke-SNOWWebRequest -UseRestMethod -Method "DELETE" -URI $URI
         }
        
     }

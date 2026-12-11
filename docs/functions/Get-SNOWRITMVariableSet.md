@@ -14,14 +14,14 @@ Gets all associated variables for a RITM
 
 ### sys_id (Default)
 ```
-Get-SNOWRITMVariableSet -Sys_Id <String> [-IncludeLabels] [-ProgressAction <ActionPreference>]
- [<CommonParameters>]
+Get-SNOWRITMVariableSet -Sys_Id <String> [-IncludeLabels] [-IncludeMultiRow]
+ [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ### number
 ```
-Get-SNOWRITMVariableSet -Number <String> [-IncludeLabels] [-ProgressAction <ActionPreference>]
- [<CommonParameters>]
+Get-SNOWRITMVariableSet -Number <String> [-IncludeLabels] [-IncludeMultiRow]
+ [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -53,10 +53,16 @@ Get-SNOWSCRequestedItem -Number "RITM0010001" | Get-SNOWRITMVariableSet
 Returns RITM Variables for RITM0010001
 ```
 
+### EXAMPLE 5
+```powershell
+(Get-SNOWRITMVariableSet -number "RITM0010001" -IncludeMultiRow).server_list | Format-Table
+Returns the rows of the multi-row variable set 'server_list' (one object per row)
+```
+
 ## PARAMETERS
 
 ### -Number
-{{ Fill Number Description }}
+The RITM number, e.g RITM0010001
 
 ```yaml
 Type: System.String
@@ -71,7 +77,7 @@ Accept wildcard characters: False
 ```
 
 ### -Sys_Id
-{{ Fill Sys_Id Description }}
+The sys_id of the RITM
 
 ```yaml
 Type: System.String
@@ -86,7 +92,22 @@ Accept wildcard characters: False
 ```
 
 ### -IncludeLabels
-{{ Fill IncludeLabels Description }}
+Each variable is returned as an object with a label and value
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: False
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -IncludeMultiRow
+Includes multi-row variable sets, each is returned as an array of row objects (requires an additional call)
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -101,7 +122,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -123,9 +144,9 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 ## OUTPUTS
 
 ## NOTES
+Variable names are not unique across variable sets, if a name is repeated the duplicates are suffixed (e.g name_2).
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWRITMVariableSet.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWRITMVariableSet.md)
-
+[https://github.com/insomniacc/PSSnow/wiki/Get-SNOWRITMVariableSet](https://github.com/insomniacc/PSSnow/wiki/Get-SNOWRITMVariableSet)
 

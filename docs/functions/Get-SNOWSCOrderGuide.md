@@ -33,7 +33,7 @@ Returns a single record from sc_cat_item_guide
 ## PARAMETERS
 
 ### -cascade
-{{ Fill cascade Description }}
+Returns records where the 'cascade' field matches this value.
 
 ```yaml
 Type: System.Boolean
@@ -48,7 +48,7 @@ Accept wildcard characters: False
 ```
 
 ### -include_items
-{{ Fill include_items Description }}
+Returns records where the 'include_items' field matches this value.
 
 ```yaml
 Type: System.Boolean
@@ -63,7 +63,7 @@ Accept wildcard characters: False
 ```
 
 ### -order_to_cart
-{{ Fill order_to_cart Description }}
+Returns records where the 'order_to_cart' field matches this value.
 
 ```yaml
 Type: System.Boolean
@@ -78,7 +78,7 @@ Accept wildcard characters: False
 ```
 
 ### -script
-{{ Fill script Description }}
+Returns records where the 'script' field matches this value.
 
 ```yaml
 Type: System.String
@@ -93,7 +93,7 @@ Accept wildcard characters: False
 ```
 
 ### -two_step
-{{ Fill two_step Description }}
+Returns records where the 'two_step' field matches this value.
 
 ```yaml
 Type: System.Boolean
@@ -108,7 +108,7 @@ Accept wildcard characters: False
 ```
 
 ### -validator
-{{ Fill validator Description }}
+Returns records where the 'validator' field matches this value.
 
 ```yaml
 Type: System.String
@@ -123,7 +123,7 @@ Accept wildcard characters: False
 ```
 
 ### -DisplayValue
-{{ Fill DisplayValue Description }}
+The query returns either the display value, the actual value in the database, or both.
 
 ```yaml
 Type: System.String
@@ -138,7 +138,7 @@ Accept wildcard characters: False
 ```
 
 ### -ExcludeReferenceLinks
-{{ Fill ExcludeReferenceLinks Description }}
+Removes http links from reference fields
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -153,7 +153,7 @@ Accept wildcard characters: False
 ```
 
 ### -Fields
-{{ Fill Fields Description }}
+Which fields should be returned
 
 ```yaml
 Type: System.Array
@@ -168,7 +168,7 @@ Accept wildcard characters: False
 ```
 
 ### -Limit
-{{ Fill Limit Description }}
+Maximum number of records to return
 
 ```yaml
 Type: System.Int32
@@ -183,7 +183,7 @@ Accept wildcard characters: False
 ```
 
 ### -Offset
-{{ Fill Offset Description }}
+Number of records to skip, disables automatic pagination
 
 ```yaml
 Type: System.Int32
@@ -198,7 +198,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -213,7 +213,7 @@ Accept wildcard characters: False
 ```
 
 ### -Query
-{{ Fill Query Description }}
+Can be copied directly from the snow web gui
 
 ```yaml
 Type: System.String
@@ -228,7 +228,7 @@ Accept wildcard characters: False
 ```
 
 ### -RestrictDomain
-{{ Fill RestrictDomain Description }}
+Includes records from domains the logged in user is not configured to access (sysparm_query_no_domain). Only available to system administrators or the query_no_domain_table_api role.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -243,7 +243,7 @@ Accept wildcard characters: False
 ```
 
 ### -Sys_ID
-{{ Fill Sys_ID Description }}
+The sys_id of a record to return directly
 
 ```yaml
 Type: System.String
@@ -258,7 +258,7 @@ Accept wildcard characters: False
 ```
 
 ### -SysParmView
-{{ Fill SysParmView Description }}
+UI view for which to render the data. Determines the fields returned in the response.
 
 ```yaml
 Type: System.String
@@ -285,8 +285,7 @@ Uses Get-SNOWObject as a template function.
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWSCOrderGuide.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWSCOrderGuide.md)
+[https://github.com/insomniacc/PSSnow/wiki/Get-SNOWSCOrderGuide](https://github.com/insomniacc/PSSnow/wiki/Get-SNOWSCOrderGuide)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

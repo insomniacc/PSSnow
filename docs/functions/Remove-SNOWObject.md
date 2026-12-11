@@ -13,8 +13,8 @@ Removes a new servicenow record in the specified table
 ## SYNTAX
 
 ```
-Remove-SNOWObject [-Sys_ID] <String> [-Table] <String> [-RestrictDomain] [-ProgressAction <ActionPreference>]
- [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-SNOWObject [-Sys_ID] <String> [-Table] <String> [-RestrictDomain] [-AsBatchRequest]
+ [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -37,7 +37,7 @@ Removes the specified user with the matching sys_id from the sys_user table, aft
 ## PARAMETERS
 
 ### -Sys_ID
-{{ Fill Sys_ID Description }}
+The sys_id of the record to remove
 
 ```yaml
 Type: System.String
@@ -52,7 +52,7 @@ Accept wildcard characters: False
 ```
 
 ### -Table
-{{ Fill Table Description }}
+The table name, e.g incident
 
 ```yaml
 Type: System.String
@@ -67,7 +67,22 @@ Accept wildcard characters: False
 ```
 
 ### -RestrictDomain
-{{ Fill RestrictDomain Description }}
+Includes records from domains the logged in user is not configured to access (sysparm_query_no_domain)
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: False
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -AsBatchRequest
+Returns the request for Invoke-SNOWBatch instead of making the call
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -113,7 +128,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -138,8 +153,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Remove-SNOWObject.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Remove-SNOWObject.md)
+[https://github.com/insomniacc/PSSnow/wiki/Remove-SNOWObject](https://github.com/insomniacc/PSSnow/wiki/Remove-SNOWObject)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

@@ -34,7 +34,7 @@ Updates a specific record in the table cmn_department
 ## PARAMETERS
 
 ### -business_unit
-{{ Fill business_unit Description }}
+Value for the 'business_unit' field.
 
 ```yaml
 Type: System.String
@@ -49,7 +49,7 @@ Accept wildcard characters: False
 ```
 
 ### -company
-{{ Fill company Description }}
+Value for the 'company' field.
 
 ```yaml
 Type: System.String
@@ -64,7 +64,7 @@ Accept wildcard characters: False
 ```
 
 ### -cost_center
-{{ Fill cost_center Description }}
+Value for the 'cost_center' field.
 
 ```yaml
 Type: System.String
@@ -79,7 +79,7 @@ Accept wildcard characters: False
 ```
 
 ### -dept_head
-{{ Fill dept_head Description }}
+Value for the 'dept_head' field.
 
 ```yaml
 Type: System.String
@@ -94,7 +94,7 @@ Accept wildcard characters: False
 ```
 
 ### -description
-{{ Fill description Description }}
+Value for the 'description' field.
 
 ```yaml
 Type: System.String
@@ -109,7 +109,7 @@ Accept wildcard characters: False
 ```
 
 ### -head_count
-{{ Fill head_count Description }}
+Value for the 'head_count' field.
 
 ```yaml
 Type: System.String
@@ -124,7 +124,7 @@ Accept wildcard characters: False
 ```
 
 ### -id
-{{ Fill id Description }}
+Value for the 'id' field.
 
 ```yaml
 Type: System.String
@@ -139,7 +139,7 @@ Accept wildcard characters: False
 ```
 
 ### -name
-{{ Fill name Description }}
+Value for the 'name' field.
 
 ```yaml
 Type: System.String
@@ -154,7 +154,7 @@ Accept wildcard characters: False
 ```
 
 ### -parent
-{{ Fill parent Description }}
+Value for the 'parent' field.
 
 ```yaml
 Type: System.String
@@ -169,7 +169,7 @@ Accept wildcard characters: False
 ```
 
 ### -primary_contact
-{{ Fill primary_contact Description }}
+Value for the 'primary_contact' field.
 
 ```yaml
 Type: System.String
@@ -215,7 +215,7 @@ Accept wildcard characters: False
 ```
 
 ### -AsBatchRequest
-{{ Fill AsBatchRequest Description }}
+Returns the request for Invoke-SNOWBatch instead of making the call
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -230,7 +230,7 @@ Accept wildcard characters: False
 ```
 
 ### -InputDisplayValue
-{{ Fill InputDisplayValue Description }}
+Sets field values using display values, required when setting encrypted fields (e.g user_password)
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -245,7 +245,7 @@ Accept wildcard characters: False
 ```
 
 ### -PassThru
-{{ Fill PassThru Description }}
+Returns the updated record
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -260,7 +260,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -275,7 +275,7 @@ Accept wildcard characters: False
 ```
 
 ### -Properties
-{{ Fill Properties Description }}
+Field names and values to set. Keys must match the field names (not labels)
 
 ```yaml
 Type: System.Collections.Hashtable
@@ -290,7 +290,7 @@ Accept wildcard characters: False
 ```
 
 ### -Sys_ID
-{{ Fill Sys_ID Description }}
+The sys_id of the record to update
 
 ```yaml
 Type: System.String
@@ -317,8 +317,7 @@ Uses Set-SNOWObject as a template function.
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWDepartment.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWDepartment.md)
+[https://github.com/insomniacc/PSSnow/wiki/Set-SNOWDepartment](https://github.com/insomniacc/PSSnow/wiki/Set-SNOWDepartment)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

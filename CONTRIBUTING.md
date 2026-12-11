@@ -11,6 +11,17 @@ All commands initiating either an `Invoke-WebRequest` or `Invoke-RestMethod` aga
 Please ensure pester tests pass and correct any flagged error/warning rules by script analyzer.  
 All TableAPI functions have pester tests already, but any new functionality out side the normal framework will also need to be tested separately.  
 
+```powershell
+./Build.ps1 -Test        #PSScriptAnalyzer and the Pester unit tests (mocked, no instance needed)
+./Build.ps1 -EndToEnd    #End-to-end tests against a live instance, see tests/E2E/PSSnow.E2E.Tests.ps1 for the PSSNOW_E2E_* environment variables
+./Build.ps1 -Wiki        #Builds the GitHub wiki pages from docs/ into ./wiki (the CI workflow publishes them on release)
+```
+
+The end-to-end tests create and remove their own records (named with a random `PSSnowE2E<number>` tag), so run them against a developer instance as an admin. They are worth running on both PowerShell 7 and Windows PowerShell 5.1 before a release.
+
+## Documentation
+docs/ is the source of truth: the UserGuide and the command reference (docs/functions, generated from the comment based help with `./Build.ps1 -Documentation`). The wiki is generated from it, so edit docs/ rather than the wiki.
+
 ## Commits & Versioning
 The module is released following [Semantic Versioning](https://semver.org/). E.g Major.Minor.Patch  
 [KeepAChangelog](https://keepachangelog.com/en/1.0.0/) standard is used for commits & changelog entries.  

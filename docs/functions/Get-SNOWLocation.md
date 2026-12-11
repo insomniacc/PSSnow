@@ -38,7 +38,7 @@ Returns a single record from cmn_location
 ## PARAMETERS
 
 ### -city
-{{ Fill city Description }}
+Returns records where the 'city' field matches this value.
 
 ```yaml
 Type: System.String
@@ -53,7 +53,7 @@ Accept wildcard characters: False
 ```
 
 ### -cmn_location_source
-{{ Fill cmn_location_source Description }}
+Returns records where the 'cmn_location_source' field matches this value.
 
 ```yaml
 Type: System.String
@@ -68,7 +68,7 @@ Accept wildcard characters: False
 ```
 
 ### -cmn_location_type
-{{ Fill cmn_location_type Description }}
+Returns records where the 'cmn_location_type' field matches this value.
 
 ```yaml
 Type: System.String
@@ -83,7 +83,7 @@ Accept wildcard characters: False
 ```
 
 ### -company
-{{ Fill company Description }}
+Returns records where the 'company' field matches this value.
 
 ```yaml
 Type: System.String
@@ -98,7 +98,7 @@ Accept wildcard characters: False
 ```
 
 ### -contact
-{{ Fill contact Description }}
+Returns records where the 'contact' field matches this value.
 
 ```yaml
 Type: System.String
@@ -113,7 +113,7 @@ Accept wildcard characters: False
 ```
 
 ### -country
-{{ Fill country Description }}
+Returns records where the 'country' field matches this value.
 
 ```yaml
 Type: System.String
@@ -128,7 +128,7 @@ Accept wildcard characters: False
 ```
 
 ### -duplicate
-{{ Fill duplicate Description }}
+Returns records where the 'duplicate' field matches this value.
 
 ```yaml
 Type: System.Boolean
@@ -143,7 +143,7 @@ Accept wildcard characters: False
 ```
 
 ### -fax_phone
-{{ Fill fax_phone Description }}
+Returns records where the 'fax_phone' field matches this value.
 
 ```yaml
 Type: System.String
@@ -158,7 +158,7 @@ Accept wildcard characters: False
 ```
 
 ### -full_name
-{{ Fill full_name Description }}
+Returns records where the 'full_name' field matches this value.
 
 ```yaml
 Type: System.String
@@ -173,7 +173,7 @@ Accept wildcard characters: False
 ```
 
 ### -latitude
-{{ Fill latitude Description }}
+Returns records where the 'latitude' field matches this value.
 
 ```yaml
 Type: System.String
@@ -188,7 +188,7 @@ Accept wildcard characters: False
 ```
 
 ### -lat_long_error
-{{ Fill lat_long_error Description }}
+Returns records where the 'lat_long_error' field matches this value.
 
 ```yaml
 Type: System.String
@@ -203,7 +203,7 @@ Accept wildcard characters: False
 ```
 
 ### -life_cycle_stage
-{{ Fill life_cycle_stage Description }}
+Returns records where the 'life_cycle_stage' field matches this value.
 
 ```yaml
 Type: System.String
@@ -218,7 +218,7 @@ Accept wildcard characters: False
 ```
 
 ### -life_cycle_stage_status
-{{ Fill life_cycle_stage_status Description }}
+Returns records where the 'life_cycle_stage_status' field matches this value.
 
 ```yaml
 Type: System.String
@@ -233,7 +233,7 @@ Accept wildcard characters: False
 ```
 
 ### -longitude
-{{ Fill longitude Description }}
+Returns records where the 'longitude' field matches this value.
 
 ```yaml
 Type: System.String
@@ -248,7 +248,7 @@ Accept wildcard characters: False
 ```
 
 ### -managed_by_group
-{{ Fill managed_by_group Description }}
+Returns records where the 'managed_by_group' field matches this value.
 
 ```yaml
 Type: System.String
@@ -263,7 +263,7 @@ Accept wildcard characters: False
 ```
 
 ### -name
-{{ Fill name Description }}
+Returns records where the 'name' field matches this value.
 
 ```yaml
 Type: System.String
@@ -278,7 +278,7 @@ Accept wildcard characters: False
 ```
 
 ### -parent
-{{ Fill parent Description }}
+Returns records where the 'parent' field matches this value.
 
 ```yaml
 Type: System.String
@@ -293,7 +293,7 @@ Accept wildcard characters: False
 ```
 
 ### -phone
-{{ Fill phone Description }}
+Returns records where the 'phone' field matches this value.
 
 ```yaml
 Type: System.String
@@ -308,7 +308,7 @@ Accept wildcard characters: False
 ```
 
 ### -phone_territory
-{{ Fill phone_territory Description }}
+Returns records where the 'phone_territory' field matches this value.
 
 ```yaml
 Type: System.String
@@ -323,7 +323,7 @@ Accept wildcard characters: False
 ```
 
 ### -primary_location
-{{ Fill primary_location Description }}
+Returns records where the 'primary_location' field matches this value.
 
 ```yaml
 Type: System.String
@@ -338,7 +338,7 @@ Accept wildcard characters: False
 ```
 
 ### -state
-{{ Fill state Description }}
+Returns records where the 'state' field matches this value.
 
 ```yaml
 Type: System.String
@@ -353,7 +353,7 @@ Accept wildcard characters: False
 ```
 
 ### -stock_room
-{{ Fill stock_room Description }}
+Returns records where the 'stock_room' field matches this value.
 
 ```yaml
 Type: System.Boolean
@@ -368,7 +368,7 @@ Accept wildcard characters: False
 ```
 
 ### -street
-{{ Fill street Description }}
+Returns records where the 'street' field matches this value.
 
 ```yaml
 Type: System.String
@@ -383,7 +383,7 @@ Accept wildcard characters: False
 ```
 
 ### -time_zone
-{{ Fill time_zone Description }}
+Returns records where the 'time_zone' field matches this value.
 
 ```yaml
 Type: System.String
@@ -398,7 +398,7 @@ Accept wildcard characters: False
 ```
 
 ### -zip
-{{ Fill zip Description }}
+Returns records where the 'zip' field matches this value.
 
 ```yaml
 Type: System.String
@@ -413,7 +413,7 @@ Accept wildcard characters: False
 ```
 
 ### -DisplayValue
-{{ Fill DisplayValue Description }}
+The query returns either the display value, the actual value in the database, or both.
 
 ```yaml
 Type: System.String
@@ -428,7 +428,7 @@ Accept wildcard characters: False
 ```
 
 ### -ExcludeReferenceLinks
-{{ Fill ExcludeReferenceLinks Description }}
+Removes http links from reference fields
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -443,7 +443,7 @@ Accept wildcard characters: False
 ```
 
 ### -Fields
-{{ Fill Fields Description }}
+Which fields should be returned
 
 ```yaml
 Type: System.Array
@@ -458,7 +458,7 @@ Accept wildcard characters: False
 ```
 
 ### -Limit
-{{ Fill Limit Description }}
+Maximum number of records to return
 
 ```yaml
 Type: System.Int32
@@ -473,7 +473,7 @@ Accept wildcard characters: False
 ```
 
 ### -Offset
-{{ Fill Offset Description }}
+Number of records to skip, disables automatic pagination
 
 ```yaml
 Type: System.Int32
@@ -488,7 +488,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -503,7 +503,7 @@ Accept wildcard characters: False
 ```
 
 ### -Query
-{{ Fill Query Description }}
+Can be copied directly from the snow web gui
 
 ```yaml
 Type: System.String
@@ -518,7 +518,7 @@ Accept wildcard characters: False
 ```
 
 ### -RestrictDomain
-{{ Fill RestrictDomain Description }}
+Includes records from domains the logged in user is not configured to access (sysparm_query_no_domain). Only available to system administrators or the query_no_domain_table_api role.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -533,7 +533,7 @@ Accept wildcard characters: False
 ```
 
 ### -Sys_ID
-{{ Fill Sys_ID Description }}
+The sys_id of a record to return directly
 
 ```yaml
 Type: System.String
@@ -548,7 +548,7 @@ Accept wildcard characters: False
 ```
 
 ### -SysParmView
-{{ Fill SysParmView Description }}
+UI view for which to render the data. Determines the fields returned in the response.
 
 ```yaml
 Type: System.String
@@ -575,8 +575,7 @@ Uses Get-SNOWObject as a template function.
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWLocation.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWLocation.md)
+[https://github.com/insomniacc/PSSnow/wiki/Get-SNOWLocation](https://github.com/insomniacc/PSSnow/wiki/Get-SNOWLocation)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

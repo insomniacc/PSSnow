@@ -7,7 +7,7 @@ function Set-SNOWObject {
     .OUTPUTS
         PSCustomObject. The full table record (requires -PassThru).
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWObject.md
+        https://github.com/insomniacc/PSSnow/wiki/Set-SNOWObject
     .LINK
         https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest
     .EXAMPLE
@@ -24,6 +24,7 @@ function Set-SNOWObject {
         [ValidateNotNullOrEmpty()]
         [alias("sys_class_name")]
         [string]
+        #The table name, e.g incident
         $Table,
         [Parameter(Mandatory, ValueFromPipelineByPropertyName)]
         [ValidateScript({
@@ -31,18 +32,23 @@ function Set-SNOWObject {
         })]
         [string]
         [alias('SysID')]
+        #The sys_id of the record to update
         $Sys_ID,
         [Parameter()]
         [hashtable]
+        #Field names and values to set. Keys must match the field names (not labels)
         $Properties,
         [Parameter()]
         [switch]
+        #Sets field values using display values, required when setting encrypted fields (e.g user_password)
         $InputDisplayValue,
         [Parameter()]
         [switch]
+        #Returns the updated record
         $PassThru,
         [Parameter(DontShow)]
         [switch]
+        #Returns the request for Invoke-SNOWBatch instead of making the call
         $AsBatchRequest
      )
 

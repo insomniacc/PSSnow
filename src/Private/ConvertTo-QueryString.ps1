@@ -5,41 +5,22 @@ function ConvertTo-QueryString {
         [String]
         $BaseURL,
         [Parameter()]
+        #A hashtable (or ordered dictionary) or an array of DictionaryEntry objects
         $QueryParameters
     )
-    try{
-        $QueryCollection = [System.Web.HttpUtility]::ParseQueryString('')
-        $URI = [System.UriBuilder]$BaseURL
-    
-        if($QueryParameters){
-            if($QueryParameters.GetType().name -eq "Hashtable"){
-                foreach($Property in $QueryParameters.GetEnumerator()){
-                    if($Property.Value){
-                        $QueryCollection.Add($Property.key,$Property.Value)
-                    }
-                }
-            }elseif($QueryParameters.GetType().name -in @("DictionaryEntry","Object[]")){
-                foreach($Property in $QueryParameters){
-                    if($Property.Value){
-                        $QueryCollection.Add($Property.key,$Property.Value)
-                    }
-                }
-            }
+
+    $Properties = if($QueryParameters -is [System.Collections.IDictionary]){ $QueryParameters.GetEnumerator() }else{ $QueryParameters }
+
+    #? Values are percent encoded as UTF-8, empty values are skipped but $false is kept as a valid filter value (e.g -active $false)
+    $QueryString = @(foreach($Property in $Properties){
+        if("$($Property.Value)" -ne ''){
+            $Value = if($Property.Value -is [bool]){ $Property.Value.ToString().ToLower() }else{ "$($Property.Value)" }
+            "$([System.Uri]::EscapeDataString($Property.Key))=$([System.Uri]::EscapeDataString($Value))"
         }
-    
-        $URI.Query = $QueryCollection.ToString()
-        if($URI.Query){
-            Return $URI.URI.OriginalString
-        }else{
-            Return $URI.URI.OriginalString + "?"
-        }
-    }catch{
-        #If auth has not been set, it's possible a bad URI has been passed to this function so we'll run the auth check in this instance
-        if($_.Exception.message -like "*Invalid URI: The hostname could not be parsed*"){
-            Assert-SNOWAuth
-        }
-        
-        #If the auth check passes or for all other reasons, throw the original error
-        Throw $_
+    }) -join '&'
+
+    if(-not $QueryString){
+        return $BaseURL
     }
+    Return "$BaseURL`?$QueryString"
 }

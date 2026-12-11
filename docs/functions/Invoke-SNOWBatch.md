@@ -14,14 +14,14 @@ Allows for multiple requests to be made via the ServiceNow Batch API
 
 ### Requests
 ```
-Invoke-SNOWBatch -Requests <Object> [-BatchSize <Int32>] [-Parallel] [-Threads <Int32>]
+Invoke-SNOWBatch -Requests <Object> [-BatchSize <Int32>] [-Parallel] [-Threads <Int32>] [-MaxRetries <Int32>]
  [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ScriptBlock
 ```
 Invoke-SNOWBatch -ScriptBlock <ScriptBlock> [-BatchSize <Int32>] [-Parallel] [-Threads <Int32>]
- [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm] [<CommonParameters>]
+ [-MaxRetries <Int32>] [-ProgressAction <ActionPreference>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -80,6 +80,18 @@ $UsersToDisable = Get-SNOWUser -active $true -department "Product Management"
 $SNOWRequests = $UsersToDisable | Set-SNOWUser -active $false -AsBatchRequest
 Invoke-SNOWBatch -Requests $SNOWRequests
 Gets all the active users from a specific department, creates requests (as an array) to disable them all, passes that array into the Invoke-SNOWBatch to make the calls via the Batch API.
+```
+
+### EXAMPLE 4
+```powershell
+function Disable-Users($UserNames){
+    Invoke-SNOWBatch -ScriptBlock {
+        foreach($UserName in $UserNames){
+            Get-SNOWUser -user_name $UserName -Fields sys_id | Set-SNOWUser -active $false
+        }
+    }
+}
+The scriptblock runs in the caller's scope, so local variables can be used. Supported commands (New/Set/Remove table commands, New-SNOWAttachment, New-SNOWImport) are batched, any other commands (e.g Get-SNOWUser) run as normal.
 ```
 
 ## PARAMETERS
@@ -161,6 +173,21 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
+### -MaxRetries
+How many times requests that were not serviced (unserviced_requests) are resubmitted
+
+```yaml
+Type: System.Int32
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: 2
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
 ### -WhatIf
 Shows what would happen if the cmdlet runs.
 The cmdlet is not run.
@@ -193,7 +220,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -216,12 +243,13 @@ An array of 'requests'. These can be collected from supported commands by either
 ## OUTPUTS
 
 ## NOTES
+Failed requests within a batch (status code 400 or above) are written as errors, the full response is still returned.
+Requests that ServiceNow could not process within a batch (unserviced_requests, e.g due to size or time limits) are resubmitted up to -MaxRetries times.
 -Parallel uses Invoke-Parallel by RamblingCookieMonster: https://github.com/RamblingCookieMonster/PowerShell/blob/master/Invoke-Parallel.ps1
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Invoke-SNOWBatch.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Invoke-SNOWBatch.md)
+[https://github.com/insomniacc/PSSnow/wiki/Invoke-SNOWBatch](https://github.com/insomniacc/PSSnow/wiki/Invoke-SNOWBatch)
 
 [https://docs.servicenow.com/csh?topicname=batch-api.html&version=latest](https://docs.servicenow.com/csh?topicname=batch-api.html&version=latest)
-
 

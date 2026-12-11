@@ -39,7 +39,7 @@ Creates a new user called bruce wayne in the sys_user table
 ## PARAMETERS
 
 ### -Table
-{{ Fill Table Description }}
+The table name, e.g incident
 
 ```yaml
 Type: System.String
@@ -86,7 +86,7 @@ Accept wildcard characters: False
 ```
 
 ### -PassThru
-{{ Fill PassThru Description }}
+Returns the created record
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -101,7 +101,7 @@ Accept wildcard characters: False
 ```
 
 ### -AsBatchRequest
-{{ Fill AsBatchRequest Description }}
+Returns the request for Invoke-SNOWBatch instead of making the call
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -147,7 +147,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -173,8 +173,7 @@ PSCustomObject. The full table record (requires -PassThru).
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWObject.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWObject.md)
+[https://github.com/insomniacc/PSSnow/wiki/New-SNOWObject](https://github.com/insomniacc/PSSnow/wiki/New-SNOWObject)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

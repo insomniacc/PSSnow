@@ -7,7 +7,7 @@ function Set-SNOWUserPhoto {
     .OUTPUTS
         PSCustomObject. The full table record (requires -PassThru).
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWUserPhoto.md
+        https://github.com/insomniacc/PSSnow/wiki/Set-SNOWUserPhoto
     .LINK
         https://docs.servicenow.com/csh?topicname=c_AttachmentAPI.html&version=latest
     .EXAMPLE
@@ -35,6 +35,7 @@ function Set-SNOWUserPhoto {
             }
         })]
         [System.IO.FileInfo]
+        #Path to the image file
         $Filepath,
         [Parameter(Mandatory, ValueFromPipelineByPropertyName)]
         [alias('SysID')]
@@ -50,22 +51,34 @@ function Set-SNOWUserPhoto {
         $Sys_ID,
         [Parameter()]
         [switch]
+        #Returns the new attachment record
         $PassThru,
         [Parameter(DontShow)]
         [switch]
+        #Returns the request for Invoke-SNOWBatch instead of making the call
         $AsBatchRequest
     )
     
     process {
-        #? Check for existing user photo
-        if(-not $AsBatchRequest.IsPresent){
-            $ExistingPhotos = Get-SNOWAttachment -Query "table_sys_id=$Sys_ID^file_name=photo^table_name=ZZ_YYsys_user"
-            Foreach($Photo in $ExistingPhotos){
-                $Photo | Remove-SNOWAttachment -Confirm:$false
-            }
-        }
+        $BatchRequest = $AsBatchRequest.IsPresent -or $script:SNOWBatchMode
 
-        if($PSCmdlet.ShouldProcess($Sys_ID,"SET")){
+        if($BatchRequest -or $PSCmdlet.ShouldProcess($Sys_ID,"SET")){
+            #? Replace any existing user photo (only once the change has been confirmed)
+            if(-not $BatchRequest){
+                #? Stop if the existing photo cannot be removed (e.g no delete access), otherwise the user would end up with two photos
+                #? The error itself is written by the inner call, a warning adds the context without a second error in -ErrorVariable
+                $ExistingPhotos = Get-SNOWAttachment -Query "table_sys_id=$Sys_ID^file_name=photo^table_name=ZZ_YYsys_user" -ErrorVariable PhotoError
+                Foreach($Photo in $ExistingPhotos){
+                    if(-not $PhotoError){
+                        $Photo | Remove-SNOWAttachment -Confirm:$false -ErrorVariable PhotoError
+                    }
+                }
+                if($PhotoError){
+                    Write-Warning "Unable to replace the existing photo for user $Sys_ID, the new photo was not uploaded."
+                    return
+                }
+            }
+
             $AttachmentSplat = @{
                 File = $Filepath
                 Sys_ID = $Sys_ID

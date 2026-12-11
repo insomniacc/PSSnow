@@ -9,7 +9,7 @@ function Set-SNOWUser {
     .OUTPUTS
         PSCustomObject. The full table record/s (-PassThru only).
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWUser.md
+        https://github.com/insomniacc/PSSnow/wiki/Set-SNOWUser
     .LINK
         https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest
     .EXAMPLE
@@ -117,7 +117,9 @@ function Set-SNOWUser {
         $user_name,
         [Parameter()]
         [alias('password')]
-        [string]
+        [ValidateScript({ $_ -is [string] -or $_ -is [securestring] })]
+        [object]
+        #The password as a SecureString (recommended) or a string
         $user_password,
         [Parameter()]
         [boolean]
@@ -136,9 +138,14 @@ function Set-SNOWUser {
         $table = "sys_user"
     }
     Process {
-        if($PSBoundParameters.ContainsKey('user_password') -and -not $PSBoundParameters.ContainsKey('InputDisplayValue')){
-            # This is required for setting encrypted fields
-            $PSBoundParameters.add('InputDisplayValue',$True)
+        if($PSBoundParameters.ContainsKey('user_password')){
+            if($user_password -is [securestring]){
+                $PSBoundParameters.user_password = [System.Net.NetworkCredential]::new('', $user_password).Password
+            }
+            if(-not $PSBoundParameters.ContainsKey('InputDisplayValue')){
+                # This is required for setting encrypted fields
+                $PSBoundParameters.add('InputDisplayValue',$True)
+            }
         }
 
         Invoke-SNOWTableUPDATE -table $table -Parameters $PSBoundParameters

@@ -7,7 +7,7 @@ function New-SNOWObject {
     .OUTPUTS
         PSCustomObject. The full table record (requires -PassThru).
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/New-SNOWObject.md
+        https://github.com/insomniacc/PSSnow/wiki/New-SNOWObject
     .LINK
         https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest
     .EXAMPLE
@@ -28,6 +28,7 @@ function New-SNOWObject {
         [Parameter(Mandatory)]
         [ValidateNotNullOrEmpty()]
         [string]
+        #The table name, e.g incident
         $Table,
         [Parameter()]
         [hashtable]
@@ -39,9 +40,11 @@ function New-SNOWObject {
         $InputDisplayValue,
         [Parameter()]
         [switch]
+        #Returns the created record
         $PassThru,
         [Parameter(DontShow)]
         [switch]
+        #Returns the request for Invoke-SNOWBatch instead of making the call
         $AsBatchRequest
      )
 

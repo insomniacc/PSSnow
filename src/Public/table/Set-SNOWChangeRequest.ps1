@@ -9,7 +9,7 @@ function Set-SNOWChangeRequest {
     .OUTPUTS
         PSCustomObject. The full table record/s (-PassThru only).
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWChangeRequest.md
+        https://github.com/insomniacc/PSSnow/wiki/Set-SNOWChangeRequest
     .LINK
         https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest
     .EXAMPLE

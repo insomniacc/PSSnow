@@ -10,9 +10,9 @@ function Invoke-SNOWTableUPDATE {
     )
     
     BEGIN {
-        $BaseURL = "https://$($script:SNOWAuth.instance).service-now.com/api/now/v2/table/$Table"
+        $BaseURL = "api/now/v2/table/$Table"
         $DefaultParameterList = Import-DefaultParamSet -TemplateFunction "Set-SNOWObject" -AsStringArray -IncludeCommon
-        $UpdateParameters = $Parameters.GetEnumerator() | Where-Object {$_.Key -notin $DefaultParameterList}
+        $UpdateParameters = @($Parameters.GetEnumerator() | Where-Object {$_.Key -notin $DefaultParameterList})
     }
     
     PROCESS {
@@ -24,46 +24,34 @@ function Invoke-SNOWTableUPDATE {
         }
 
         #? Create BODY
-        #Combine properties hashtable with any additional parameters
+        #Combine properties hashtable with any additional parameters (a copy is made so the caller's hashtable is not modified)
+        #Named parameters take precedence over the same key in -Properties
+        $Body = @{}
         if($Parameters.Properties){
-            $Body = $Parameters.Properties
-        }else{
-            $Body = @{}
+            $Body += $Parameters.Properties
         }
-
-        if($UpdateParameters){
-            if($UpdateParameters.GetType().Name -eq "DictionaryEntry"){
-                $Body.Add($UpdateParameters.Key,$UpdateParameters.Value)
-            }else{
-                Foreach($Property in $UpdateParameters.GetEnumerator()){
-                    $Body.Add($Property.Key,$Property.Value)
-                }
-            }
+        foreach($Property in $UpdateParameters){
+            $Body[$Property.Key] = $Property.Value
         }
 
         $Body = Format-Hashtable -Hashtable $Body -KeysToLowerCase
         $Body = $Body | ConvertTo-Json -Depth 10 -Compress
 
-        if($Parameters.AsBatchRequest.IsPresent){
+        if($Parameters.AsBatchRequest.IsPresent -or $script:SNOWBatchMode){
             return (ConvertTo-BatchRequest -URI $URI -Method 'PATCH' -Body $Body -ExcludeResponseHeaders)
         }
         
         #? API Call
-        try{
-            
-            if($PSVersionTable.PSEdition -eq "Core" -and $VerbosePreference -eq "Continue"){
-                Write-Verbose $URI
-            }
+        if($PSVersionTable.PSEdition -eq "Core" -and $VerbosePreference -eq "Continue"){
+            Write-Verbose $URI
+        }
 
-            if($PSCmdlet.ShouldProcess("$table/$($Parameters.Sys_ID)","UPDATE")){
-                $Response = Invoke-SNOWWebRequest -UseRestMethod -Method PATCH -URI $URI -Body $Body -ContentType "Application/Json;charset=utf-8"
+        if($PSCmdlet.ShouldProcess("$table/$($Parameters.Sys_ID)","UPDATE")){
+            $Response = Invoke-SNOWWebRequest -UseRestMethod -Method PATCH -URI $URI -Body $Body -ContentType "application/json;charset=utf-8"
 
-                if($Parameters.PassThru.IsPresent){
-                    Return $Response.Result
-                }
+            if($Response -and $Parameters.PassThru.IsPresent){
+                Return $Response.Result
             }
-        }catch{
-            Write-Error "$($_.Exception.Message) [$URI]"
         }
        
     }

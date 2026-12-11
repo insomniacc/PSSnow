@@ -1,9 +1,9 @@
 function Invoke-SNOWSCCart {
     <#
     .SYNOPSIS
-        Can be used to checkout or empty a cart
+        Can be used to checkout, submit or empty a cart
     .DESCRIPTION
-        either processes a cart or clears the contents depending on paramters
+        Either processes a cart (checkout / submit order) or clears the contents depending on parameters
     .EXAMPLE
         New-SNOWSCCartItem -Sys_ID "e91336da4fff0200086eeed18110c7a3" -Properties @{
             primary_contact  = "a8f98bb0eb32010045e1a5115206fe3a"
@@ -20,8 +20,11 @@ function Invoke-SNOWSCCart {
             business_purpose = "testing"
         }
         Invoke-SNOWSCCart -Empty
+    .EXAMPLE
+        Invoke-SNOWSCCart -SubmitOrder -PassThru
+        Submits the current cart as an order (supports one-step and two-step checkout) and returns the request number
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Invoke-SNOWSCCart.md
+        https://github.com/insomniacc/PSSnow/wiki/Invoke-SNOWSCCart
     .LINK
         https://docs.servicenow.com/csh?topicname=c_ServiceCatalogAPI.html&version=latest
     .NOTES
@@ -33,19 +36,28 @@ function Invoke-SNOWSCCart {
         [Parameter(ParameterSetName='empty')]
         [ValidateScript({ $_ | Confirm-SysID -ValidateScript })]
         [string]
+        #The cart to empty (defaults to the current user's cart)
         $Sys_id,
-        [Parameter(ParameterSetName='empty')]
+        [Parameter(Mandatory, ParameterSetName='empty')]
         [switch]
+        #Empties and deletes the cart
         $Empty,
-        [Parameter(ParameterSetName='checkout')]
+        [Parameter(Mandatory, ParameterSetName='checkout')]
         [switch]
+        #Checks out the cart (two-step checkout returns the order status)
         $Checkout,
-        [Parameter(ParameterSetName='checkout')]
+        [Parameter(Mandatory, ParameterSetName='submit')]
         [switch]
+        #Submits the cart as an order, this is supported regardless of the checkout type configured (one-step or two-step)
+        $SubmitOrder,
+        [Parameter(ParameterSetName='checkout')]
+        [Parameter(ParameterSetName='submit')]
+        [switch]
+        #Returns the request/cart details
         $PassThru
     )
     
-    $URI = "https://$($Script:SNOWAuth.Instance).service-now.com/api/sn_sc/servicecatalog/cart/"
+    $URI = "api/sn_sc/servicecatalog/cart/"
     $Headers = @{
         'Accept'       = 'application/json'
         'Content-Type' = 'application/json'
@@ -53,6 +65,11 @@ function Invoke-SNOWSCCart {
 
     if($Checkout.IsPresent){
         $URI = $URI + "checkout"
+        $Method = "POST"
+    }
+
+    if($SubmitOrder.IsPresent){
+        $URI = $URI + "submit_order"
         $Method = "POST"
     }
 

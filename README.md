@@ -1,5 +1,5 @@
 # PSSnow
-[![Build](https://ci.appveyor.com/api/projects/status/60udsra4fombbq7g/branch/main?svg=true)](https://ci.appveyor.com/project/insomniacc/pssnow/branch/main)
+[![CI](https://github.com/insomniacc/PSSnow/actions/workflows/ci.yml/badge.svg)](https://github.com/insomniacc/PSSnow/actions/workflows/ci.yml)
 [![PSSnow](https://img.shields.io/powershellgallery/v/PSSnow.svg?style=flat-square&label=Powershell%20Gallery)](https://www.powershellgallery.com/packages/PSSnow/)
 ![powershell gallery](https://img.shields.io/powershellgallery/dt/PSSnow)
 [![License](https://img.shields.io/badge/license-GPL&ndash;3.0-blue.svg)](https://github.com/insomniacc/PSSnow/blob/main/LICENSE) 
@@ -11,7 +11,7 @@
 A powershell module for interacting with the various ServiceNow REST API's.  
 
 This module has a framework built around the Table API allowing it to support any Service-Now instance.  
-Focusing on the Table API initially for CRUD operations, this module also supports batch, attachment, import, service catalog and aggregate API's with more to come in future.  
+Focusing on the Table API initially for CRUD operations, this module also supports batch, attachment, import, service catalog, CMDB, identification and reconciliation, change management, CI/CD (including update sets), user role inheritance, email, knowledge and aggregate API's.  
 I've built this in my spare time, if you do find it useful I would greatly appreciate any [feedback](https://github.com/insomniacc/PSSnow/issues/new/choose) or [support](https://www.buymeacoffee.com/insomniacc).
 
 <details>
@@ -25,8 +25,10 @@ I've worked for a few large orgs with vastly different implementations of Servic
 
 ## Key Features
 
-- Handles rate limited requests
-- Handles OAuth auto token renewal
+- Handles rate limited requests, and retries transient failures
+- Supports OAuth client credentials (recommended), with automatic token renewal. See [Authentication](docs/UserGuide.MD#authentication)
+- Supports any instance URL, including custom domains
+- Errors include the message returned by ServiceNow
 - Supports using proxies
 - Auto paginated calls
 - Provides generic 'template' functions to interact with all tables
@@ -34,6 +36,7 @@ I've worked for a few large orgs with vastly different implementations of Servic
 - Batching calls is as easy as wrapping your existing code with a scriptblock
 - Attachments can be passed through without the need to interact with the filesystem
 - Service Catalog requests and incidents can be automated
+- Deployments (applications, plugins, update sets, ATF test suites and instance scans) can be automated from CI/CD pipelines
 - Filters/Queries can be copied directly from ServiceNow and used in table GET commands
 - Dot walking across tables is possible
 - Get the variables for a specified RITM  
@@ -46,14 +49,28 @@ Currently supports following APIs:
  - Attachment
  - Aggregate
  - ServiceCatalog
+ - CMDB Instance & CMDB Meta
+ - Identification and Reconciliation
+ - Change Management
+ - Email
+ - Knowledge Management
+ - CI/CD & CI/CD Update Set
+ - User Role Inheritance
 
 ## Installation
 ```powershell
 Install-Module -Name PSSnow -Repository PSGallery -Force
 ```
+## Quick start
+```powershell
+#OAuth client credentials is the recommended way to authenticate, see the user guide for setting up the instance
+Set-SNOWAuth -Instance "InstanceName" -ClientID $ClientID -ClientSecret (Read-Host -Prompt "Client secret" -AsSecureString)
+Get-SNOWIncident -active $true -Limit 5
+```
+
 ## Usage
-- [User Guide](docs/UserGuide.MD)
-- [Function documentation](docs/functions)
+- [User Guide](https://github.com/insomniacc/PSSnow/wiki) (generated from [docs/UserGuide.MD](docs/UserGuide.MD))
+- [Command reference](https://github.com/insomniacc/PSSnow/wiki/Commands) (generated from [docs/functions](docs/functions))
 - [Function builder](docs/functionBuilder.MD)
 
 ## Reporting Issues and Feedback

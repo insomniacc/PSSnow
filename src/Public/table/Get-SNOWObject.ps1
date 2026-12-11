@@ -11,7 +11,7 @@ function Get-SNOWObject {
     .OUTPUTS
         PSCustomObject. The full table record/s.
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Get-SNOWObject.md
+        https://github.com/insomniacc/PSSnow/wiki/Get-SNOWObject
     .LINK
         https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest
     .EXAMPLE
@@ -28,11 +28,13 @@ function Get-SNOWObject {
         [ValidateNotNullOrEmpty()]
         [alias("sys_class_name")]
         [string]
+        #The table name, e.g incident
         $Table,
         [Parameter(ValueFromPipelineByPropertyName)]
         [ValidateScript({ $_ | Confirm-SysID -ValidateScript })]
         [string]
         [alias('SysID')]
+        #The sys_id of a record to return directly
         $Sys_ID,
         [Parameter()]
         [string]
@@ -55,14 +57,16 @@ function Get-SNOWObject {
         [Parameter()]
         [ValidateRange(0, [int]::MaxValue)]
         [int]
+        #Number of records to skip, disables automatic pagination
         $Offset,
         [Parameter()]
         [ValidateRange(0, [int]::MaxValue)]
         [int]
+        #Maximum number of records to return
         $Limit,
         [Parameter()]
         [switch]
-        #Restricts the record search to only the domains for the logged in user. Only available to system administrators or query_no_domain_table_api role.
+        #Includes records from domains the logged in user is not configured to access (sysparm_query_no_domain). Only available to system administrators or the query_no_domain_table_api role.
         $RestrictDomain = $false,
         [Parameter(DontShow)]
         [ValidateSet("desktop","mobile","both")]

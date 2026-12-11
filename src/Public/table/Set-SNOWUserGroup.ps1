@@ -9,7 +9,7 @@ function Set-SNOWUserGroup {
     .OUTPUTS
         PSCustomObject. The full table record/s (-PassThru only).
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWUserGroup.md
+        https://github.com/insomniacc/PSSnow/wiki/Set-SNOWUserGroup
     .LINK
         https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest
     .EXAMPLE

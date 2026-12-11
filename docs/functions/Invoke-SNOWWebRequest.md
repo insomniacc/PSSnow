@@ -15,12 +15,16 @@ A generic way to make rest calls to servicenow API's
 ```
 Invoke-SNOWWebRequest [-URI] <String> [[-Method] <String>] [[-Headers] <Hashtable>] [[-Body] <Object>]
  [[-ContentType] <String>] [[-OutFile] <String>] [[-InFile] <String>] [[-TransferEncoding] <String>]
- [-PassThru] [[-WebCallTimeoutSeconds] <Int32>] [-UseRestMethod] [-SkipHeaderValidation]
- [-ProgressAction <ActionPreference>] [<CommonParameters>]
+ [-PassThru] [[-WebCallTimeoutSeconds] <Int32>] [[-MaxRetries] <Int32>] [-UseRestMethod]
+ [-SkipHeaderValidation] [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 A wrapper for Invoke-WebRequest & RestMethod that leverages authentication set with Set-SNOWAuth, provides support for proxy auth and also handles rate limiting (if set with -HandleRateLimiting on Set-SNOWAuth).
+Relative URIs are resolved against the instance set with Set-SNOWAuth.
+Transient failures (502, 503, 504, and timeouts / connection failures for non POST requests) are retried with a backoff (see -MaxRetries on Set-SNOWAuth).
+Error messages returned by ServiceNow are included in any errors.
+A failed request writes a single non-terminating error (attributed to the PSSnow command that was called) and returns nothing, use -ErrorAction Stop to throw instead.
 
 ## EXAMPLES
 
@@ -39,7 +43,7 @@ $Response = Invoke-SNOWWebRequest -UseRestMethod -uri "api/now/v2/table/sys_user
 ## PARAMETERS
 
 ### -URI
-{{ Fill URI Description }}
+An absolute URI or one relative to the instance, e.g api/now/v2/table/incident
 
 ```yaml
 Type: System.String
@@ -54,7 +58,7 @@ Accept wildcard characters: False
 ```
 
 ### -Method
-{{ Fill Method Description }}
+The HTTP method
 
 ```yaml
 Type: System.String
@@ -69,7 +73,7 @@ Accept wildcard characters: False
 ```
 
 ### -Headers
-{{ Fill Headers Description }}
+Additional request headers (authentication is added automatically)
 
 ```yaml
 Type: System.Collections.Hashtable
@@ -84,7 +88,7 @@ Accept wildcard characters: False
 ```
 
 ### -Body
-{{ Fill Body Description }}
+The request body
 
 ```yaml
 Type: System.Object
@@ -99,7 +103,7 @@ Accept wildcard characters: False
 ```
 
 ### -ContentType
-{{ Fill ContentType Description }}
+The content type of the request body
 
 ```yaml
 Type: System.String
@@ -114,7 +118,7 @@ Accept wildcard characters: False
 ```
 
 ### -OutFile
-{{ Fill OutFile Description }}
+Saves the response body to this file
 
 ```yaml
 Type: System.String
@@ -129,7 +133,7 @@ Accept wildcard characters: False
 ```
 
 ### -InFile
-{{ Fill InFile Description }}
+Sends the content of this file as the request body
 
 ```yaml
 Type: System.String
@@ -144,7 +148,7 @@ Accept wildcard characters: False
 ```
 
 ### -TransferEncoding
-{{ Fill TransferEncoding Description }}
+Transfer-encoding header value
 
 ```yaml
 Type: System.String
@@ -159,7 +163,7 @@ Accept wildcard characters: False
 ```
 
 ### -PassThru
-{{ Fill PassThru Description }}
+Returns the response when -OutFile is used
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -174,7 +178,7 @@ Accept wildcard characters: False
 ```
 
 ### -WebCallTimeoutSeconds
-{{ Fill WebCallTimeoutSeconds Description }}
+Overrides the timeout set with Set-SNOWAuth for this call
 
 ```yaml
 Type: System.Int32
@@ -188,8 +192,23 @@ Accept pipeline input: False
 Accept wildcard characters: False
 ```
 
+### -MaxRetries
+Overrides the retry count set with Set-SNOWAuth for this call
+
+```yaml
+Type: System.Int32
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: 10
+Default value: 0
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
 ### -UseRestMethod
-{{ Fill UseRestMethod Description }}
+Uses Invoke-RestMethod (parsed response) instead of Invoke-WebRequest (raw response with headers)
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -204,7 +223,7 @@ Accept wildcard characters: False
 ```
 
 ### -SkipHeaderValidation
-{{ Fill SkipHeaderValidation Description }}
+Adds headers without validation (PS Core only)
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -219,7 +238,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -244,6 +263,5 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Invoke-SNOWWebRequest.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Invoke-SNOWWebRequest.md)
-
+[https://github.com/insomniacc/PSSnow/wiki/Invoke-SNOWWebRequest](https://github.com/insomniacc/PSSnow/wiki/Invoke-SNOWWebRequest)
 

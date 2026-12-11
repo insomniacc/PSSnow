@@ -14,7 +14,7 @@ function Set-SNOWRITMVariable {
         Get-SNOWSCRequestedItem -number "RITM00100001" | Set-SNOWRITMVariable -Name "business_purpose" -Value "Hello World"
         Sets the value of business_purpose on RITM00100001 to 'Hello World'
     .LINK
-        https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWRITMVariable.md
+        https://github.com/insomniacc/PSSnow/wiki/Set-SNOWRITMVariable
     #>
 
     [CmdletBinding(DefaultParameterSetName='sys_id', SupportsShouldProcess)]
@@ -24,17 +24,21 @@ function Set-SNOWRITMVariable {
         [ValidateScript({ $_ | Confirm-SysID -ValidateScript })]
         [alias('sysid')]
         [string]
+        #The sys_id of the RITM
         $Sys_Id,
         [Parameter(Mandatory, ValueFromPipelineByPropertyName, ParameterSetName='number')]
         [string]
+        #The RITM number, e.g RITM0010001
         $Number,
         [Parameter(Mandatory, ParameterSetName='sys_id')]
         [Parameter(Mandatory, ParameterSetName='number')]
         [string]
+        #The variable name
         $Name,
         [Parameter(Mandatory, ParameterSetName='sys_id')]
         [Parameter(Mandatory, ParameterSetName='number')]
         [string]
+        #The new value
         $Value
     )
     begin {}
@@ -54,7 +58,7 @@ function Set-SNOWRITMVariable {
         }
 
         #? Get the MTOM Pointer
-        $MTOMRecord = Get-SNOWObject -Table "sc_item_option_mtom" -Query "request_item=$RitmID^sc_item_option.item_option_new.name=$Name" -Fields @( "sc_item_option.item_option_new.name", "sc_item_option", "sc_item_option.value") -ExcludeReferenceLinks
+        $MTOMRecord = Get-SNOWObject -Table "sc_item_option_mtom" -Query "request_item=$RitmID^sc_item_option.item_option_new.name=$Name" -Fields @( "sc_item_option.item_option_new.name", "sc_item_option", "sc_item_option.value") -ExcludeReferenceLinks -Limit 1
         if($null -eq $MTOMRecord){
             Write-Error "Unable to locate variable '$Name'"
             return 

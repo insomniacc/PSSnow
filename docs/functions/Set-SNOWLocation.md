@@ -38,7 +38,7 @@ Updates a specific record in the table cmn_location
 ## PARAMETERS
 
 ### -city
-{{ Fill city Description }}
+Value for the 'city' field.
 
 ```yaml
 Type: System.String
@@ -53,7 +53,7 @@ Accept wildcard characters: False
 ```
 
 ### -cmn_location_source
-{{ Fill cmn_location_source Description }}
+Value for the 'cmn_location_source' field.
 
 ```yaml
 Type: System.String
@@ -68,7 +68,7 @@ Accept wildcard characters: False
 ```
 
 ### -cmn_location_type
-{{ Fill cmn_location_type Description }}
+Value for the 'cmn_location_type' field.
 
 ```yaml
 Type: System.String
@@ -83,7 +83,7 @@ Accept wildcard characters: False
 ```
 
 ### -company
-{{ Fill company Description }}
+Value for the 'company' field.
 
 ```yaml
 Type: System.String
@@ -98,7 +98,7 @@ Accept wildcard characters: False
 ```
 
 ### -contact
-{{ Fill contact Description }}
+Value for the 'contact' field.
 
 ```yaml
 Type: System.String
@@ -113,7 +113,7 @@ Accept wildcard characters: False
 ```
 
 ### -coordinates_retrieved_on
-{{ Fill coordinates_retrieved_on Description }}
+Value for the 'coordinates_retrieved_on' field.
 
 ```yaml
 Type: System.String
@@ -128,7 +128,7 @@ Accept wildcard characters: False
 ```
 
 ### -country
-{{ Fill country Description }}
+Value for the 'country' field.
 
 ```yaml
 Type: System.String
@@ -143,7 +143,7 @@ Accept wildcard characters: False
 ```
 
 ### -duplicate
-{{ Fill duplicate Description }}
+Value for the 'duplicate' field.
 
 ```yaml
 Type: System.Boolean
@@ -158,7 +158,7 @@ Accept wildcard characters: False
 ```
 
 ### -fax_phone
-{{ Fill fax_phone Description }}
+Value for the 'fax_phone' field.
 
 ```yaml
 Type: System.String
@@ -173,7 +173,7 @@ Accept wildcard characters: False
 ```
 
 ### -full_name
-{{ Fill full_name Description }}
+Value for the 'full_name' field.
 
 ```yaml
 Type: System.String
@@ -188,7 +188,7 @@ Accept wildcard characters: False
 ```
 
 ### -latitude
-{{ Fill latitude Description }}
+Value for the 'latitude' field.
 
 ```yaml
 Type: System.String
@@ -203,7 +203,7 @@ Accept wildcard characters: False
 ```
 
 ### -lat_long_error
-{{ Fill lat_long_error Description }}
+Value for the 'lat_long_error' field.
 
 ```yaml
 Type: System.String
@@ -218,7 +218,7 @@ Accept wildcard characters: False
 ```
 
 ### -life_cycle_stage
-{{ Fill life_cycle_stage Description }}
+Value for the 'life_cycle_stage' field.
 
 ```yaml
 Type: System.String
@@ -233,7 +233,7 @@ Accept wildcard characters: False
 ```
 
 ### -life_cycle_stage_status
-{{ Fill life_cycle_stage_status Description }}
+Value for the 'life_cycle_stage_status' field.
 
 ```yaml
 Type: System.String
@@ -248,7 +248,7 @@ Accept wildcard characters: False
 ```
 
 ### -longitude
-{{ Fill longitude Description }}
+Value for the 'longitude' field.
 
 ```yaml
 Type: System.String
@@ -263,7 +263,7 @@ Accept wildcard characters: False
 ```
 
 ### -managed_by_group
-{{ Fill managed_by_group Description }}
+Value for the 'managed_by_group' field.
 
 ```yaml
 Type: System.String
@@ -278,7 +278,7 @@ Accept wildcard characters: False
 ```
 
 ### -name
-{{ Fill name Description }}
+Value for the 'name' field.
 
 ```yaml
 Type: System.String
@@ -293,7 +293,7 @@ Accept wildcard characters: False
 ```
 
 ### -parent
-{{ Fill parent Description }}
+Value for the 'parent' field.
 
 ```yaml
 Type: System.String
@@ -308,7 +308,7 @@ Accept wildcard characters: False
 ```
 
 ### -phone
-{{ Fill phone Description }}
+Value for the 'phone' field.
 
 ```yaml
 Type: System.String
@@ -323,7 +323,7 @@ Accept wildcard characters: False
 ```
 
 ### -phone_territory
-{{ Fill phone_territory Description }}
+Value for the 'phone_territory' field.
 
 ```yaml
 Type: System.String
@@ -338,7 +338,7 @@ Accept wildcard characters: False
 ```
 
 ### -primary_location
-{{ Fill primary_location Description }}
+Value for the 'primary_location' field.
 
 ```yaml
 Type: System.String
@@ -353,7 +353,7 @@ Accept wildcard characters: False
 ```
 
 ### -state
-{{ Fill state Description }}
+Value for the 'state' field.
 
 ```yaml
 Type: System.String
@@ -368,7 +368,7 @@ Accept wildcard characters: False
 ```
 
 ### -stock_room
-{{ Fill stock_room Description }}
+Value for the 'stock_room' field.
 
 ```yaml
 Type: System.Boolean
@@ -383,7 +383,7 @@ Accept wildcard characters: False
 ```
 
 ### -street
-{{ Fill street Description }}
+Value for the 'street' field.
 
 ```yaml
 Type: System.String
@@ -398,7 +398,7 @@ Accept wildcard characters: False
 ```
 
 ### -time_zone
-{{ Fill time_zone Description }}
+Value for the 'time_zone' field.
 
 ```yaml
 Type: System.String
@@ -413,7 +413,7 @@ Accept wildcard characters: False
 ```
 
 ### -zip
-{{ Fill zip Description }}
+Value for the 'zip' field.
 
 ```yaml
 Type: System.String
@@ -459,7 +459,7 @@ Accept wildcard characters: False
 ```
 
 ### -AsBatchRequest
-{{ Fill AsBatchRequest Description }}
+Returns the request for Invoke-SNOWBatch instead of making the call
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -474,7 +474,7 @@ Accept wildcard characters: False
 ```
 
 ### -InputDisplayValue
-{{ Fill InputDisplayValue Description }}
+Sets field values using display values, required when setting encrypted fields (e.g user_password)
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -489,7 +489,7 @@ Accept wildcard characters: False
 ```
 
 ### -PassThru
-{{ Fill PassThru Description }}
+Returns the updated record
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter
@@ -504,7 +504,7 @@ Accept wildcard characters: False
 ```
 
 ### -ProgressAction
-{{ Fill ProgressAction Description }}
+Determines how PowerShell responds to progress updates (common parameter).
 
 ```yaml
 Type: System.Management.Automation.ActionPreference
@@ -519,7 +519,7 @@ Accept wildcard characters: False
 ```
 
 ### -Properties
-{{ Fill Properties Description }}
+Field names and values to set. Keys must match the field names (not labels)
 
 ```yaml
 Type: System.Collections.Hashtable
@@ -534,7 +534,7 @@ Accept wildcard characters: False
 ```
 
 ### -Sys_ID
-{{ Fill Sys_ID Description }}
+The sys_id of the record to update
 
 ```yaml
 Type: System.String
@@ -561,8 +561,7 @@ Uses Set-SNOWObject as a template function.
 
 ## RELATED LINKS
 
-[https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWLocation.md](https://github.com/insomniacc/PSSnow/blob/main/docs/functions/Set-SNOWLocation.md)
+[https://github.com/insomniacc/PSSnow/wiki/Set-SNOWLocation](https://github.com/insomniacc/PSSnow/wiki/Set-SNOWLocation)
 
 [https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest](https://docs.servicenow.com/csh?topicname=c_TableAPI.html&version=latest)
-
 

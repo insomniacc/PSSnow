@@ -36,6 +36,7 @@ Please keep in mind, there's a LOT of changes between v1.3.2 and v2.0.0, some ch
 
 ## Key Features
 
+- Cross compatible OS and PS versions: Windows, Linux and macOS, on Windows PowerShell 5.1 and PowerShell 7+
 - Handles rate limited requests, and retries transient failures
 - Supports OAuth client credentials (recommended), with automatic token renewal. See [Authentication](docs/UserGuide.MD#authentication)
 - Supports any instance URL, including custom domains

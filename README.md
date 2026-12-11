@@ -24,9 +24,11 @@ If you do find any bugs, it's still early days, so please help me improve and lo
 I've worked for a few large orgs with vastly different implementations of Service-Now, some more out of the box, others heavily modified. Finding a suitable 'one size fits all' module was quite hard and I ended up building from scratch or improving existing modules in each case. Either way it was very time consuming. Some of the gallery modules out there I found either 1. very lacking in functionality or 2. locked behind a paywall. This repo is hopefully my solution to fill the gap.
 </details>
 
-11/12/26 Update: Sorry to all those who found this module useful,  I released it and well, life got busy, I got a new job that didnt use servicenow, and it went stale, I didnt really have the personal time to keep this updated like I thought I would.  
-Over time I came back to this and more recently started using it in my current job, and realised it had issues - likley as the API has changed over the years since this was released.  
-Adopting Claudes help - but also trying to keep certain standards, I've brought this back up to scratch, given it wayyy more coverage of the API, performed full end to end testing on a live instance, there's lots more commandlets, better error handling and error message feedback, and issues that previously existed are now gone. As always, I appreciate any feedback, if you find issues, log them and let me know, and I'll try to address them wherever possible.
+11/12/26 Update: Sorry to all those who found this module useful,  I released it and well, life got busy, I got a new job that didnt use servicenow, and it went stale. I didnt really have the personal time to keep this updated like I thought I would.  
+I came back to this and more recently started using it in my current job, and I realised it had issues, partly due to changes SN side  over the years since this was released.  
+Adopting Claudes help - but also trying to keep certain standards, I've brought this back up to scratch, given it wayyy more coverage of the API, performed full end to end testing on live instances, there's lots more cmdlets, better error handling and error message feedback, and issues that previously existed are now gone. As always, I appreciate any feedback, if you find issues, log them and let me know, and I'll try to address them wherever possible.  
+
+Please keep in mind, theres a LOT of changes between v1.3.2 and v2.0.0, some changes are considered breaking, so be sure to test before upgrading.  
 
 ## Key Features
 

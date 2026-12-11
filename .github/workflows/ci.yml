@@ -6,6 +6,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      wiki:
+        description: Publish the documentation to the wiki
+        type: boolean
+        default: false
 
 jobs:
   test:
@@ -85,7 +90,8 @@ jobs:
 
   wiki:
     name: Publish documentation to the wiki
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Runs after a release, or when started by hand with the wiki box ticked (Actions > CI > Run workflow)
+    if: ${{ !cancelled() && (needs.publish.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.wiki)) }}
     needs: publish
     runs-on: ubuntu-latest
     permissions:
@@ -111,6 +117,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "The wiki is up to date"
           else
-            git commit -m "Documentation for ${{ github.ref_name }}"
+            git commit -m "Documentation from ${{ github.ref_name }}"
             git push
           fi
